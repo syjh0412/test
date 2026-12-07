@@ -107,7 +107,6 @@
 .xtp tr.xtd td{background:#f6f7fb;text-align:left;line-height:1.55}
 
 /* ── 연습실 단독 화면용 ── */
-#exm #exmX{display:none;}
 #exm .xlearn{margin:10px 0;border:1.5px solid #c9b26a;border-radius:10px;background:#fffbea;color:#3b3214;}
 #exm .xlearn summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:14.5px;list-style-position:inside;}
 #exm .xlearn[open] summary{border-bottom:1px dashed #c9b26a;}
