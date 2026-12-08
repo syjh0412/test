@@ -731,6 +731,18 @@ var XQ=[
         ["A에서는 개기 일식을, B에서는 부분 일식을 볼 수 있다.",0,"B는 달의 진한 그림자 속이라 태양이 완전히 가려지는 개기 일식을, A는 옅은 그림자 속이라 일부만 가려지는 부분 일식을 볼 수 있다. 서로 바뀌었다."],
         ["C는 낮인 지역이지만 C에서는 일식을 볼 수 없다.",1,"일식은 달의 그림자가 닿는 지역에서만 볼 수 있다. C는 달의 그림자 밖이어서 낮이어도 일식을 볼 수 없다. 일식은 낮인 지역 어디에서나 볼 수 있는 것이 아니다."]]}
 ];
+/* 앱에서는 교과서 순서(단원 안에서 배우는 차례)로 내고, 종이 연습지와 겹치지 않게 보기·선택지 순서를 조금씩 바꾼다.
+   보기(ㄱ~ㄷ)·선택지(①~⑤)·분류 표의 줄 가운데 두 개의 자리를 맞바꾸고, 보기 조합이 선택지에 있도록 조합 묶음을 고른다. */
+XQ.sort(function(a,b){return a.id<b.id?-1:1;});
+(function(){var B3=[[0,1],[1,2],[0,2]],O5=[[0,2],[1,3],[2,4],[0,3],[1,4]];
+ XQ.forEach(function(q,k){var sw,t;
+  if(q.kind==="bogi"){sw=B3[k%3];t=q.bogi[sw[0]];q.bogi[sw[0]]=q.bogi[sw[1]];q.bogi[sw[1]]=t;
+   var want=XL.filter(function(l,i){return q.bogi[i][1];}).join();
+   var has=function(n){return XSET[n].some(function(x){return x.join()===want;});};
+   if(!has(q.set))q.set=["A","C","D"].filter(has)[0];}
+  else if(q.kind==="one"){sw=O5[k%5];t=q.opts[sw[0]];q.opts[sw[0]]=q.opts[sw[1]];q.opts[sw[1]]=t;}
+  else if(q.kind==="pair"){sw=O5[k%5];t=q.rows[sw[0]];q.rows[sw[0]]=q.rows[sw[1]];q.rows[sw[1]]=t;if(q.ans===sw[0])q.ans=sw[1];else if(q.ans===sw[1])q.ans=sw[0];}
+ });})();
 XQ.forEach(function(q){q.keys=[];if(q.kind==="bogi"){var t=XL.filter(function(l,i){return q.bogi[i][1];});q.ans=XSET[q.set].findIndex(function(s){return s.join()===t.join();});}
  else if(q.kind==="one")q.ans=q.opts.findIndex(function(o){return o[1];});});
 var XTOPICS=[U1,U2,U3];
