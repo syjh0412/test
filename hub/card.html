@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시험 전날 핵심 정리 카드 · 1학년 과학</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1b2433;--mut:#5b6678;--line:#d8dee8;--f:#2563eb;--g:#0f766e;--m:#7c3aed;--warn:#b42318;}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#1b2433;color:#fff}
+.bar button,.bar a{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;border:0;background:#fff;color:#1b2433;cursor:pointer;text-decoration:none}
+.bar small{opacity:.8}
+.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:11mm 11mm 9mm;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+h1{margin:0;font-size:21px;letter-spacing:-.3px}
+.sub{margin:2px 0 8px;color:var(--mut);font-size:12.5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.u{border:1.6px solid var(--c);border-radius:10px;padding:7px 10px 6px;break-inside:avoid}
+.u h2{margin:0 0 4px;font-size:15px;color:var(--c);display:flex;align-items:center;gap:6px}
+.u h2 span{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:0 7px;font-size:12.5px}
+.u ul{margin:0;padding-left:15px;font-size:12.3px}
+.u li{margin:1.5px 0}
+.u b{color:var(--ink)}
+.trap{color:var(--warn);font-weight:700}
+.f{--c:var(--f)} .g{--c:var(--g)} .m{--c:var(--m)}
+.span2{grid-column:1 / -1}
+.box{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:#f6f8fb;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:11.8px;margin:3px 0 2px}
+th,td{border:1px solid var(--line);padding:2px 4px;text-align:center}
+th{background:#f3f5f9}
+.tips{background:#fff8e6;border:1.6px solid #e0a526;border-radius:10px;padding:7px 10px;font-size:12.3px}
+.tips h2{margin:0 0 3px;font-size:15px;color:#8a5a00}
+.tips ol{margin:0;padding-left:17px}
+.foot{margin-top:6px;text-align:center;color:var(--mut);font-size:11.5px}
+@media (max-width:820px){.page{width:auto;min-height:0;margin:0;padding:14px;box-shadow:none}.cols{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:0}body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">🖨️ 인쇄 · PDF로 저장</button><a href="./">← 학생용 모음 화면</a><small>A4 한 장 — 인쇄하면 앞면 한 장으로 나와요</small></div>
+<main class="page">
+<h1>📌 시험 전날 1장 정리 — 자주 틀리는 것만 모았어요</h1>
+<p class="sub">1학년 과학 2학기 2차 정기시험 · 힘의 작용 · 기체의 성질 · 지구와 달 &nbsp;|&nbsp; <span class="trap">빨간 글씨</span> = 연습실에서 많이 틀린 함정</p>
+<div class="cols">
+
+<section class="u f span2"><h2><span>Ⅰ</span>힘의 작용</h2>
+<div class="cols" style="gap:2px 14px">
+<ul>
+<li><b>힘 화살표</b>: 시작점 = 작용점, 화살표 방향 = 힘의 방향, <b>길이 = 힘의 크기</b> (단위 N). 모눈 칸 수 × 한 칸 값.</li>
+<li><b>질량 vs 무게</b>: 질량(kg)은 어디서나 같고, 무게(N)는 중력의 크기. 지구 무게 = 9.8 × 질량. <span class="trap">달에서 1/6이 되는 건 무게뿐! 질량은 그대로</span></li>
+<li><b>탄성력</b>: 변형된 반대 방향. 늘어난 길이 ∝ 매단 무게(2배 → 2배). <span class="trap">정지해 있으면 탄성력 = 추의 무게, 방향은 위</span></li>
+<li><b>마찰력</b>: 움직이(려)는 방향과 반대. 면이 거칠수록·무게가 클수록 크다. <span class="trap">비교는 한 가지 조건만 다른 것끼리</span></li>
+</ul>
+<ul>
+<li><b>부력</b>: 위쪽. <span class="box">부력 = 공기 중 무게 − 물속 눈금</span> <span class="trap">눈금 자체가 부력이 아니다!</span> 잠긴 부피가 클수록 크다. 물에 잠겨도 중력은 그대로.</li>
+<li><b>떠서/매달려 정지</b> → 힘의 평형(크기 같고, 방향 반대, 같은 직선) → <b>알짜힘 0</b>.</li>
+<li><b>알짜힘</b>: 같은 방향 <b>더하기</b>, 반대 방향 <b>빼기</b>(큰 쪽 방향). 알짜힘 0이면 정지는 계속 정지.</li>
+<li><b>운동 상태 변화</b>: 속력만(곧은 길에서 빨라짐) / 방향만(일정한 속력의 원운동) / 둘 다(그네·던진 공). <span class="trap">속력이 일정해도 방향이 바뀌면 운동 상태가 변한 것 → 알짜힘 있음</span></li>
+</ul></div></section>
+
+<section class="u g"><h2><span>Ⅱ</span>기체의 성질</h2>
+<ul>
+<li><b>압력 = 힘 ÷ 면적</b>. 같은 무게면 닿는 면적이 <b>좁을수록</b> 압력이 크다.</li>
+<li><b>기체의 압력</b>: 입자가 벽에 <b>충돌</b>해서 생김 → <b>모든 방향</b>으로 작용. 입자 수↑ → 충돌↑ → 압력↑.</li>
+<li><b>온도 일정 → 압력 × 부피 = 일정 (반비례)</b><br>풀이: <span class="box">1.0 × 120 = x × 30 → x = 4기압</span> 처음 압력×부피 = 나중 압력×부피</li>
+<li>부피↓ 일 때: 충돌 <b>횟수</b>↑, 입자 수·크기·<b>운동 빠르기는 그대로</b>.</li>
+<li><b>압력 일정 → 온도↑ 부피↑</b>(일정한 양씩). 입자 운동 활발 → 충돌 <b>세기</b>↑. <span class="trap">입자 크기는 절대 안 변함! ℃가 2배여도 부피는 2배가 아님</span></li>
+<li>표 해석: 몇 ℃마다 몇 mL씩 늘어나는지 먼저 → 사이 온도는 사이 값.</li>
+<li>생활: 높은 산 과자 봉지·감압 용기 속 봉지(<b>밖 압력↓</b>) / 뜨거운 물 속 페트병·햇볕 튜브(<b>온도↑</b>) / 겨울 풍선(<b>온도↓</b>).</li>
+<li>피스톤이 멈추는 곳 = <b>안팎 압력이 같아지는 곳</b>(손 떼면 대기압 1기압까지).</li>
+</ul></section>
+
+<section class="u m"><h2><span>Ⅲ</span>지구와 달</h2>
+<ul>
+<li><b>일주 운동</b> = 지구 <b>자전</b>(서→동) 때문, <b>1시간 15°</b>. 걸린 시간 = 각도 ÷ 15°.</li>
+<li>하늘별 모습: 동쪽 ↗ 떠오름 / 서쪽 ↘ 짐 / 남쪽 왼쪽(동)→오른쪽(서) / 북쪽 <b>북극성 중심 시계 반대 방향</b>.</li>
+<li><b>연주 운동</b> = 지구 <b>공전</b> 때문. 지구→태양 너머 별자리 = 태양이 있는 쪽(<span class="trap">밤에 안 보임</span>), <b>반대쪽</b> = 한밤중 남쪽 하늘.</li>
+</ul>
+<table><tr><th>위상</th><th>삭</th><th>상현</th><th>망</th><th>하현</th></tr>
+<tr><td>위치</td><td>태양 쪽</td><td>삭→망 사이</td><td>태양 반대쪽</td><td>망→삭 사이</td></tr>
+<tr><td>모양</td><td>안 보임</td><td><b>오른쪽</b> 반달</td><td>보름달</td><td><b>왼쪽</b> 반달</td></tr>
+<tr><td>음력</td><td>1일</td><td>7~8일</td><td>15일</td><td>22~23일</td></tr></table>
+<table><tr><th></th><th>일식</th><th>월식</th></tr>
+<tr><td>배열</td><td>태양–<b>달</b>–지구 (삭)</td><td>태양–<b>지구</b>–달 (망)</td></tr>
+<tr><td>보는 곳</td><td>달 그림자 닿는 <b>일부 지역</b></td><td>밤인 지역 <b>어디서나</b></td></tr>
+<tr><td>시작</td><td>태양 <b>오른쪽</b>부터 가려짐</td><td>달 <b>왼쪽</b>부터 어두워짐</td></tr>
+<tr><td>개기</td><td>진한 그림자 → 개기, 옅은 → 부분</td><td>달 전체가 그림자 → <b>붉게</b> 보임</td></tr></table>
+</section>
+
+<section class="tips span2"><h2>✏️ 시험지 앞에서 이렇게!</h2>
+<ol>
+<li><b>“무엇이 일정한가”</b>(온도? 압력?)와 <b>“새어 나가지 않는다”</b>에 밑줄 → 쓸 법칙이 정해져요.</li>
+<li>보기·선택지는 <b>한 문장씩 ○/✕</b>로 표시한 뒤 답을 골라요. 답을 찾은 것 같아도 끝까지 읽기!</li>
+<li>논술은 <b>근거(표의 값) → 관계 → 식 → 답(단위)</b> 순서로. 단위(N, mL, 기압, 시)를 빼먹으면 감점이에요.</li>
+</ol></section>
+</div>
+<p class="foot">고천중학교 1학년 과학 · 정기시험 연습실 모음 https://syjh0412.github.io/test/hub/ — 너는 이미 충분히 연습했어. 하나씩 차분히! 💪</p>
+</main>
+</body>
+</html>

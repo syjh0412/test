@@ -123,12 +123,12 @@ function loadClass(c){
 /* 회차 점수: 그 회차에서 처음 시도에 맞힌 문항의 배점 합. 1차 = 처음 풀이, 2차부터 = 복습(rd) */
 function rscore(ex,A){var s=0,d=0;A.q.forEach(function(id,i){var v=ex&&ex[id];if(v&&v.ok){d++;if(v.t===1&&!v.gv)s+=A.pts[i];}});return{s:s,d:d};}
 function fullPts(A){return A.pts.reduce(function(a,b){return a+b;},0);}
-function stat(s,A){var d=s[A.k];if(!d)return{done:0,first:0,es:0,best:null,any:false,r:[]};
+function stat(s,A){var d=s[A.k];if(!d)return{done:0,first:0,es:0,best:null,xf1:null,any:false,r:[]};
   var ex=d.exam||{},es=d.essay||{},xf=d.xfull||{},done=0,first=0;
   A.q.forEach(function(id){var v=ex[id];if(!v)return;if(v.ok||v.gv){done++;if(v.ok&&v.t===1&&!v.gv)first++;}});
   var r=[];if(done){var o=rscore(ex,A);r.push({s:o.s,d:o.d,end:o.d>=A.q.length});(d.rd||[]).forEach(function(z){var c=rscore(z.exam,A);r.push({s:c.s,d:c.d,end:!!z.end});});}
   var e=A.n.filter(function(id){return es[id]&&es[id].ok;}).length;
-  return{done:done,first:first,es:e,best:xf.n?xf.best:null,r:r,any:done>0||e>0||!!xf.n||Object.keys(ex).length>0};}
+  return{done:done,first:first,es:e,best:xf.n?xf.best:null,xf1:xf.n?xf.first:null,r:r,any:done>0||e>0||!!xf.n||Object.keys(ex).length>0};}
 function lvl(p){return p<=0?0:p<0.34?1:p<0.67?2:p<1?3:4;}
 function students(c){var M=DATA[c]||{};return Object.keys(M).map(function(k){return M[k];}).filter(function(s){return /^\d+$/.test(s.num)&&s.num!=="0";})
   .map(function(s){var st={},dn=0,tt=0;APPS.forEach(function(A){st[A.k]=stat(s,A);dn+=st[A.k].done;tt+=A.q.length;});return{s:s,st:st,p:dn/tt};});}
@@ -161,7 +161,7 @@ function refresh(first){
     var d=new Date();STAMP=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);draw();});
 }
 function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A);
-  if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 최고 "+st.best+"점");
+  if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 첫 "+st.xf1+" · 최고 "+st.best+"점");
   var rs=st.r.map(function(z,k){return '<span class="rd'+(z.end?'':' ing')+'">'+(k+1)+'차 <b>'+z.s+'</b>'+(z.end?'':'<i>'+z.d+'/'+A.q.length+'</i>')+'</span>';}).join('');
   var tip=A.nm+" · 선택형 "+T+"점 만점 · 푼 문항 "+st.done+"/"+A.q.length+st.r.map(function(z,k){return " · "+(k+1)+"차 "+z.s+"점"+(z.end?"":" (푸는 중)");}).join("")+(x.length?" · "+x.join(" · "):"");
   return '<span class="pc p'+lvl(p)+'" title="'+esc(tip)+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
@@ -174,7 +174,7 @@ function legend(){return '<p class="lg">점수: <b>1차</b> = 처음 풀이, <b>
 function errBox(c){var E={};(c?[c]:CLS).forEach(function(x){Object.keys(ERR[x]||{}).forEach(function(k){E[k]=ERR[x][k];});});
   var ks=Object.keys(E);return ks.length?'<div class="err">불러오지 못한 곳: '+ks.map(function(k){return esc(SRC[k])+" ("+esc(E[k])+")";}).join(", ")+' — 그 칸은 비어 보일 수 있어요.</div>':'';}
 function draw(){
-  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="./" style="text-decoration:none">🎒 학생용 모음 화면(QR) →</a><button class="btn" id="out">잠그기</button></header>';
+  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><a class="btn" href="card.html" target="_blank" rel="noopener" style="text-decoration:none">📌 1장 정리 카드</a><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="./" style="text-decoration:none">🎒 학생용 모음 화면(QR) →</a><button class="btn" id="out">잠그기</button></header>';
   h+='<div class="tabs" id="tabs"><button data-c="all" class="'+(TAB==="all"?"on":"")+'">전체 반</button>'+CLS.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(TAB===c?"on":"")+'">'+esc(c)+'반</button>';}).join("")+'</div>';
   h+=TAB==="all"?allHTML():clsHTML(TAB);
   app.innerHTML=h;
@@ -191,9 +191,9 @@ function allHTML(){
     APPS.map(function(A){return '<th>'+esc(A.unit)+'<br><span style="font-weight:500">'+esc(A.nm)+'</span></th>';}).join("")+'<th>전체 진행</th><th>아직 시작 안 함</th></tr></thead><tbody>';
   CLS.forEach(function(c){var L=students(c),n=L.length||1;
     h+='<tr><td class="nm"><button class="btn" data-go="'+esc(c)+'">'+esc(c)+'반 ›</button></td><td>'+L.length+'명</td>';
-    APPS.forEach(function(A){var sum=0,st=0,fin=0,a1=[],a2=[];L.forEach(function(r){var S=r.st[A.k];sum+=S.done;if(S.done)st++;if(S.done>=A.q.length)fin++;if(S.r[0]&&S.r[0].end)a1.push(S.r[0].s);if(S.r[1]&&S.r[1].end)a2.push(S.r[1].s);});var p=sum/(n*A.q.length);
+    APPS.forEach(function(A){var sum=0,st=0,fin=0,a1=[],a2=[],pf=[];L.forEach(function(r){var S=r.st[A.k];if(S.xf1!=null)pf.push(S.xf1);sum+=S.done;if(S.done||S.xf1!=null)st++;if(S.done>=A.q.length)fin++;if(S.r[0]&&S.r[0].end)a1.push(S.r[0].s);if(S.r[1]&&S.r[1].end)a2.push(S.r[1].s);});var p=sum/(n*A.q.length);
       var av=function(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):"-";};
-      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'% · 점수 평균은 그 회차를 다 푼 학생만">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small><small class="rds"><span class="rd">1차 평균 <b>'+av(a1)+'</b></span>'+(a2.length?'<span class="rd">2차 평균 <b>'+av(a2)+'</b> ('+a2.length+'명)</span>':'')+'</small></span>'+dtBtn(A,c)+'</td>';});
+      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'% · 점수 평균은 그 회차를 다 푼 학생만">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small><small class="rds"><span class="rd">1차 평균 <b>'+av(a1)+'</b></span>'+(a2.length?'<span class="rd">2차 평균 <b>'+av(a2)+'</b> ('+a2.length+'명)</span>':'')+(pf.length?'<span class="rd">실전 첫 평균 <b>'+av(pf)+'</b> ('+pf.length+'명)</span>':'')+'</small></span>'+dtBtn(A,c)+'</td>';});
     var P=L.reduce(function(a,r){return a+r.p;},0)/n,z=L.filter(function(r){return r.p===0;}).length;
     h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td></tr>';});
   return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';

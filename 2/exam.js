@@ -1053,7 +1053,7 @@ function xMergeRec(a,b){
  var o=Object.assign({},b,a);
  o.exam=mex(a.exam,b.exam); o.essay=mex(a.essay,b.essay);
  var fa=a.xfull||{},fb=b.xfull||{},big=(fa.n||0)>=(fb.n||0)?fa:fb;
- o.xfull=Object.assign({},big); if(fa.best!=null||fb.best!=null)o.xfull.best=Math.max(fa.best||0,fb.best||0); if(fa.first!=null||fb.first!=null)o.xfull.first=fa.first!=null?fa.first:fb.first;
+ o.xfull=Object.assign({},big); if(!o.xfull.a1&&(fa.a1||fb.a1))o.xfull.a1=fa.a1||fb.a1; if(fa.best!=null||fb.best!=null)o.xfull.best=Math.max(fa.best||0,fb.best||0); if(fa.first!=null||fb.first!=null)o.xfull.first=fa.first!=null?fa.first:fb.first;
  var ra=a.rd||[],rb=b.rd||[];o.rd=[];
  for(var k=0;k<Math.max(ra.length,rb.length);k++){var x=ra[k],y=rb[k];if(!x||!y){o.rd.push(x||y);continue;}
   o.rd.push({st:x.st||y.st,exam:mex(x.exam,y.exam),end:x.end||y.end});}
@@ -1217,17 +1217,21 @@ function xKeyEssays(){
   `<table class="xtbl" style="margin-top:10px"><tr><th>채점 기준</th><th>점수</th></tr>${n.rubric.map(r=>`<tr><td style="text-align:left">${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('')+'</div>';}
 function xPaperHTML(){
  if(!XPAPER)XPAPER={a:{},t0:Date.now(),sub:false};
- const rev=XPAPER.sub,n=Object.keys(XPAPER.a).length;let h="";
+ const rev=XPAPER.sub,n=Object.keys(XPAPER.a).length,ONLY=XPAPER.only,QS=ONLY?XQ.filter(q=>ONLY.includes(q.id)):XQ;let h="";
+ const nWrong=rev&&!XPAPER.key?QS.filter(q=>XPAPER.a[q.id]!==q.ans).length:0,wBtn=nWrong?`<button class="xbtn g" id="xWrong" style="margin-top:8px;margin-left:6px">🎯 틀린 ${nWrong}문항만 다시 풀기</button>`:'';
+ if(ONLY){ if(rev){const k=QS.length-nWrong;h+=`<div class="xcard"><h3>🎯 틀린 문항 다시 풀기 — <b>${k} / ${QS.length}문항</b> 맞힘</h3><p>${nWrong?`아직 ${nWrong}문항이 남았어요. 아래 해설을 읽고 한 번 더!`:'🎉 틀렸던 문항을 모두 맞혔어요! 이제 진짜 내 것이에요.'} <span class="small">(연습이라 점수·실전 기록에는 들어가지 않아요)</span></p>${wBtn}<button class="xbtn" id="xAgain" style="margin-top:8px;margin-left:6px">🔁 전체 다시 풀기</button></div>`;}
+  else h+=`<div class="xcard"><h3>🎯 틀린 문항만 다시 풀기 — ${QS.length}문항</h3><p>실전에서 틀린 문항만 모았어요. 해설은 제출한 뒤에 볼 수 있어요. 점수·실전 기록에는 들어가지 않아요.</p><div class="xbar"><span>고른 답 <b id="xCnt">${n}</b> / ${QS.length}</span><span>⏱ <b id="xClock">0:00</b></span></div></div>`; }
+ else
  if(rev&&XPAPER.key){h+=`<div class="xcard"><h3>📖 정답·해설 (선생님용)</h3><p>모든 문항에 정답이 표시되고, 보기·선택지마다 맞고 틀린 까닭이 나와요. 맨 아래에 논술형 예시 답안과 채점 기준이 있어요.</p><button class="xbtn" id="xAgain" style="margin-top:8px">← 빈 시험지로 돌아가기</button></div>`;}
  else if(rev){const r=XPAPER.res;h+=`<div class="xcard"><h3>📊 채점 결과 — <b>${r.s} / ${XTOTAL}점</b> <span style="font-size:13px;color:#9fb3c8">(${r.c}/${XQ.length}문항 · ${r.min}분)</span></h3>
    <div class="xprog">${XTOPICS.map(t=>{const qs=XQ.filter(q=>q.unit===t),k=qs.filter(q=>XPAPER.a[q.id]===q.ans).length;return `<div><span>${t}</span><span class="pill ${k>=qs.length?'g':k?'w':''}">${k}/${qs.length}</span></div>`;}).join("")}</div>
    <p style="margin-top:8px">${r.pts?`첫 실전 제출 보너스 +${r.pts}점이 들어갔어요. `:''}틀린 문항은 아래에서 내 답과 정답, 보기마다의 까닭을 확인해 봐.</p>
-   <button class="xbtn p" id="xAgain" style="margin-top:8px">🔁 다시 풀기</button></div>`;}
+   <button class="xbtn p" id="xAgain" style="margin-top:8px">🔁 다시 풀기</button>${wBtn}</div>`;}
  else h+=`<div class="xcard"><h3>📝 실전 모드 — 시험 시간처럼 쭉 풀어 보기</h3><p>개념 도움·해설 없이 시험지처럼 풀어요. 선택지 옆 ✕는 시험지에 연필로 지우는 것처럼 쓸 수 있어요. 다 풀면 맨 아래 <b>제출하기</b>. 처음 제출할 때 맞힌 문항 수만큼 연습 점수를 받아요.</p>
    <div class="xbar"><span>고른 답 <b id="xCnt">${n}</b> / ${XQ.length}</span><span>⏱ <b id="xClock">0:00</b></span></div></div>`;
  h+=`<div class="xpaper"><div class="xhead"><b>2026학년도 2학기 과학 · ${XPAPER.key?'정답·해설':rev?'실전 연습 채점':'실전 연습'}</b><span>힘의 작용 · 기체의 성질 · 지구와 달 · ${XQ.length}문항 · ${XTOTAL}점</span></div><div class="xcols">`;
  const seen=new Set();
- XQ.forEach((q,i)=>{if(q.grp&&!seen.has(q.grp)){seen.add(q.grp);h+=`<div class="xgrpbox"><p class="xgrp"><b>${xGrpRange(q)}</b> ${esc(XG[q.grp].stem)} 물음에 답하시오.</p><div class="xfig xwide">${XG[q.grp].fig()}</div></div>`;}
+ QS.forEach(q=>{const i=XQ.indexOf(q);if(q.grp&&!seen.has(q.grp)){seen.add(q.grp);h+=`<div class="xgrpbox"><p class="xgrp"><b>${xGrpRange(q)}</b> ${esc(XG[q.grp].stem)} 물음에 답하시오.</p><div class="xfig xwide">${XG[q.grp].fig()}</div></div>`;}
   h+=xItemHTML(q,i+1,rev?"review":"paper");});
  h+=`</div>${rev?"":`<button class="xbtn p" id="xSubmit" style="width:100%;margin-top:14px">제출하기</button><div id="xSubMsg"></div>`}</div>`;
  if(XPAPER.key)h+=xKeyEssays();
@@ -1245,6 +1249,7 @@ function xBind(){const B=xBody();
  B.querySelectorAll(".xmsub").forEach(b=>b.onclick=()=>{const id=b.dataset.q,m=XMARK[id]||{};xPick(id,[0,1,2,3,4].reduce((a,k)=>m[k]==="o"?a|(1<<k):a,0));});
  B.querySelectorAll(".xopt[data-i]").forEach(b=>b.onclick=()=>{if(XMODE==="paper")xPaperPick(b.dataset.q,+b.dataset.i);else xPick(b.dataset.q,+b.dataset.i);});
  const sb=document.getElementById("xSubmit");if(sb)sb.onclick=xSubmit;
+ const wr=document.getElementById("xWrong");if(wr)wr.onclick=()=>{const QS=XPAPER.only?XQ.filter(q=>XPAPER.only.includes(q.id)):XQ;XPAPER={a:{},t0:Date.now(),sub:false,only:QS.filter(q=>XPAPER.a[q.id]!==q.ans).map(q=>q.id)};XMARK={};XCUT={};renderExamPrac();xTopScroll();};
  const ag=document.getElementById("xAgain");if(ag)ag.onclick=()=>{XPAPER=null;XMARK={};XCUT={};renderExamPrac();xTopScroll();};
  xClock();}
 let XCLK=null;function xClock(){clearInterval(XCLK);const el=document.getElementById("xClock");if(!el||!XPAPER)return;
@@ -1306,11 +1311,15 @@ function xPaperPick(id,i){if(!XPAPER||XPAPER.sub)return;
  const qq=XQ.find(z=>z.id===id);if(qq&&qq.kind==="multi"){const v=(XPAPER.a[id]||0)^(1<<i);if(v)XPAPER.a[id]=v;else delete XPAPER.a[id];xRedraw(id);const c=document.getElementById("xCnt");if(c)c.textContent=Object.keys(XPAPER.a).length;return;}XPAPER.a[id]=XPAPER.a[id]===i?undefined:i;if(XPAPER.a[id]===undefined)delete XPAPER.a[id];
  xRedraw(id);const c=document.getElementById("xCnt");if(c)c.textContent=Object.keys(XPAPER.a).length;}
 function xSubmit(){
+ if(XPAPER.only){const QS=XQ.filter(q=>XPAPER.only.includes(q.id)),bt0=document.getElementById("xSubmit"),left0=QS.filter(q=>XPAPER.a[q.id]==null).length;
+  if(left0&&!bt0.dataset.ok){bt0.dataset.ok=1;bt0.textContent=`아직 고르지 않은 문항이 ${left0}개 — 그래도 제출하기`;return;}
+  const k=QS.filter(q=>XPAPER.a[q.id]===q.ans).length;if(!xDemo()){xLog('실전 틀린 문항 다시 풀기',QS.map(q=>(XQ.indexOf(q)+1)+'번').join(' '),`${k}/${QS.length} 맞힘`);xSave();}
+  XPAPER.sub=true;XPAPER.res={c:k,s:0,min:0,pts:0};clearInterval(XCLK);renderExamPrac();xTopScroll();return;}
  const left=XQ.filter(q=>XPAPER.a[q.id]==null).length,msg=document.getElementById("xSubMsg"),bt=document.getElementById("xSubmit");
  if(left&&!bt.dataset.ok){bt.dataset.ok=1;bt.textContent=`아직 고르지 않은 문항이 ${left}개 — 그래도 제출하기`;msg.innerHTML=`<p class="small" style="text-align:center">빈 문항: ${XQ.map((q,i)=>XPAPER.a[q.id]==null?(i+1)+"번":"").filter(Boolean).join(", ")}</p>`;return;}
  const c=XQ.filter(q=>XPAPER.a[q.id]===q.ans).length,s=XQ.reduce((a,q)=>a+(XPAPER.a[q.id]===q.ans?q.pts:0),0),min=Math.max(1,Math.round((Date.now()-XPAPER.t0)/60000));
  let pts=0; const xf=XS.xfull;
- if(!xDemo()){if(!xf.n)pts=c; xf.n=(xf.n||0)+1; if(xf.first==null)xf.first=s; xf.best=Math.max(xf.best||0,s); xf.last=s;
+ if(!xDemo()){if(!xf.n)pts=c; if(!xf.a1)xf.a1=Object.assign({},XPAPER.a); xf.al=Object.assign({},XPAPER.a); xf.n=(xf.n||0)+1; if(xf.first==null)xf.first=s; xf.best=Math.max(xf.best||0,s); xf.last=s;
   xLog(`실전 모드 ${xf.n}회`,XQ.map((q,i)=>`${i+1}:${XPAPER.a[q.id]==null?'-':(q.kind==='multi'?xMaskLab(XPAPER.a[q.id]).replace(/, /g,''):XNUM[XPAPER.a[q.id]])}`).join(" "),`${s}/${XTOTAL}점 (${c}/${XQ.length}) ${min}분`);
   if(pts)xAdd(pts);else xSave();}
  else{xf.best=Math.max(xf.best||0,s);}
@@ -1387,7 +1396,7 @@ function xnSubmit(n){
    rows: 서버에서 불러온 반 기록 중 종류가 'final'인 것 [{num,name,t,val:{exam,essay,xfull,pts,log}}]
    ros : 그 반 명단 [{num,name(가린 이름)}] — 아직 시작하지 않은 학생을 찾는 데 쓴다 */
 function xTeacherHTML(rows, ros) {
-  rows = (rows || []).filter(function (r) { return r && r.key === 'final' && r.val; }).sort(function (a, b) { return Number(a.num) - Number(b.num); })
+  rows = (rows || []).filter(function (r) { return r && r.key === (typeof XU !== 'undefined' ? XU.k : 'final') && r.val; }).sort(function (a, b) { return Number(a.num) - Number(b.num); })
     .map(function (r) { var d = r.val || {}; return { x: r, ex: d.exam || {}, es: d.essay || {}, xf: d.xfull || {}, pts: d.pts || 0, log: d.log || [] }; });
   var st = function (r, q) { var v = r.ex[q.id]; if (!v || !v.t && !v.ok) return 0; if (v.gv) return 3; if (v.ok) return v.t === 1 ? 1 : 2; return 4; };
   var h = '<div class="tcard"><h3>📊 문항별 현황 <small>참여 ' + rows.length + '명' + (ros && ros.length ? ' / 명단 ' + ros.length + '명' : '') + '</small></h3>';
@@ -1402,8 +1411,15 @@ function xTeacherHTML(rows, ros) {
   });
   h += '</tr><tr><th>해설을 보고 넘어감</th>';
   XQ.forEach(function (q) { var n = rows.filter(function (r) { return st(r, q) === 3; }).length; h += '<td class="' + (n ? 'gv' : '') + '">' + (n || '-') + '</td>'; });
+  var subs = rows.filter(function (r) { return r.xf.a1; });
+  if (subs.length) {
+    h += '</tr><tr><th>실전 첫 제출 맞힘 / 제출</th>';
+    XQ.forEach(function (q) { var k = subs.filter(function (r) { return r.xf.a1[q.id] === q.ans; }).length, p = k / subs.length;
+      h += '<td class="' + (p < 0.5 ? 'low' : '') + '">' + k + '/' + subs.length + '</td>'; });
+  }
   h += '</tr></tbody></table></div><p class="tiny">빨간 칸은 처음에 맞힌 학생이 절반이 안 되는 문항 — 수업에서 다시 짚을 문항이에요. 1~9 힘의 작용 · 10~17 기체의 성질 · 18~22 지구와 달</p></div>';
 
+  h += xOptMissHTML(rows);
   h += '<div class="tcard"><h3>🧑‍🎓 학생별 현황</h3><p class="tiny legend"><i class="c1"></i>처음에 맞힘 <i class="c2"></i>다시 풀어 맞힘(숫자 = 시도 횟수) <i class="c3"></i>해설을 보고 넘어감 <i class="c4"></i>틀린 채 멈춤 <i class="c0"></i>아직 안 풂</p>';
   h += '<div class="scroll"><table class="tbl xtp"><thead><tr><th>번호 이름</th><th>문항 1~' + XQ.length + '</th><th>푼 문항</th><th>처음에 맞힘</th><th>해설 봄</th><th>실전 (첫/최고)</th><th>논술</th><th>마지막 저장</th><th></th></tr></thead><tbody>';
   rows.forEach(function (r, ri) {
@@ -1426,6 +1442,31 @@ function xTeacherHTML(rows, ros) {
   return h + '</div>';
 }
 
+
+/* ── 선택지별 오답(옳은 것 모두 고르기 문항, 실전 첫 제출 기준) ──
+   한 학생이 그 선택지를 잘못 판단했다 = 틀린 문장을 골랐거나(✕인데 ○), 옳은 문장을 빠뜨렸다(○인데 놓침) */
+function xOptMissHTML(rows) {
+  var MQ = XQ.filter(function (q) { return q.kind === 'multi'; }); if (!MQ.length) return '';
+  var subs = rows.filter(function (r) { return r.xf.a1; }), N = subs.length;
+  var h = '<div class="tcard"><h3>🔍 선택지별 오답 <small>실전 첫 제출 ' + N + '명 기준 · 숫자 = 그 문장을 잘못 판단한 학생 수</small></h3>';
+  if (!N) return h + '<p class="tiny">아직 실전 모드를 제출한 학생이 없어요. 학생이 실전 모드에서 제출하면 문장마다 몇 명이 잘못 판단했는지 여기에 나와요.</p></div>';
+  var all = [];
+  var t = '<div class="scroll"><table class="tbl xom"><thead><tr><th>문항</th><th>주제</th><th>정답</th><th>①</th><th>②</th><th>③</th><th>④</th><th>⑤</th><th>맞힘</th></tr></thead><tbody>';
+  MQ.forEach(function (q) { var no = XQ.indexOf(q) + 1, ok = subs.filter(function (r) { return r.xf.a1[q.id] === q.ans; }).length;
+    t += '<tr><td><b>' + no + '</b></td><td class="tp">' + esc(q.topic) + '</td><td>' + xMaskLab(q.ans) + '</td>';
+    q.opts.forEach(function (o, i) { var bit = 1 << i, pick = 0, miss = 0;
+      subs.forEach(function (r) { var a = r.xf.a1[q.id] || 0, on = !!(a & bit); if (o[1] && !on) miss++; if (!o[1] && on) pick++; });
+      var n = pick + miss, p = n / N; all.push({ no: no, i: i, o: o, n: n, pick: pick, miss: miss });
+      t += '<td class="' + (p >= 0.4 ? 'low' : p >= 0.2 ? 'gv' : '') + '" title="' + esc(XNUM[i] + ' ' + o[0] + (o[1] ? ' (○) — 빠뜨린 학생 ' : ' (✕) — 고른 학생 ') + n + '명') + '">' + (n || '-') + '</td>'; });
+    t += '<td>' + ok + '/' + N + '</td></tr>'; });
+  t += '</tbody></table></div>';
+  all.sort(function (a, b) { return b.n - a.n; });
+  var top = all.filter(function (x) { return x.n > 0; }).slice(0, 8);
+  if (top.length) h += '<p style="margin:4px 0 6px"><b>📌 수업에서 짚을 문장 TOP ' + top.length + '</b></p><ol class="xtop8">' + top.map(function (x) {
+    return '<li><b>' + x.no + '번 ' + XNUM[x.i] + '</b> “' + esc(x.o[0]) + '” <span class="tag ' + (x.o[1] ? 'o' : 'x') + '">' + (x.o[1] ? '옳은 문장인데 ' + x.miss + '명이 빠뜨림' : '틀린 문장인데 ' + x.pick + '명이 고름') + '</span> <span class="tiny">(' + Math.round(x.n / N * 100) + '%)</span><div class="tiny why">' + (x.o[1] ? '○ ' : '✕ ') + esc(x.o[2]) + '</div></li>'; }).join('') + '</ol>';
+  h += t + '<p class="tiny">빨간 칸은 40% 이상, 노란 칸은 20% 이상이 잘못 판단한 문장이에요. 칸에 마우스를 올리면 문장이 보여요.</p>';
+  return h + '<style>.xtop8{margin:0 0 12px 18px;padding:0;line-height:1.6}.xtop8 li{margin:6px 0}.xtop8 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700}.xtop8 .tag.x{background:#fde2e1;color:#a1281c}.xtop8 .tag.o{background:#fff1d6;color:#8a4b00}.xtop8 .why{color:#555;margin-top:2px}</style></div>';
+}
 window.XPRAC = {
   open: exmOpen, close: exmClose, teacherHTML: xTeacherHTML,
   tog: function (i) { var t = $('xtd_' + i); if (t) t.hidden = !t.hidden; },
