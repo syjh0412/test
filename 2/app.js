@@ -136,7 +136,21 @@ function lock(msg, checked) {
   document.getElementById('ltgo').onclick = function () { var pin = document.getElementById('lpin').value.trim(); if (!pin) return; m.textContent = '확인 중…';
     post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; } setFlag('open'); enter(); }).catch(function () { m.innerHTML = '<b>서버에 연결하지 못했어요.</b>'; }); };
 }
+var GATE_OK = false, GWT = null;
+function gateWait() {
+  app.innerHTML = '<main class="gate"><h1>🔎 연습실 2가 열렸는지 확인하고 있어요…</h1></main>';
+  post({ action: 'gateget', k: KIND }).then(function (r) {
+    if (!ME) return;
+    if (r && r.gate && r.gate[String(ME.cls)]) { GATE_OK = true; enter(); return; }
+    app.innerHTML = '<main class="gate"><h1>🔒 아직 열리지 않았어요</h1><p class="sub">' + esc(ME.cls) + '반 정기시험 연습실 2는 <b>선생님이 열어 주시면</b> 시작할 수 있어요.<br>이 화면을 그대로 두면, 열리는 대로 자동으로 들어가요.</p>' +
+      '<button class="go" id="gwre" type="button">다시 확인하기</button> <button class="ghost" id="gwout" type="button">나가기</button></main>';
+    document.getElementById('gwre').onclick = function () { gateWait(); };
+    document.getElementById('gwout').onclick = function () { clearTimeout(GWT); ME = null; try { sessionStorage.removeItem('2t_in'); } catch (e) { } gate(); };
+    clearTimeout(GWT); GWT = setTimeout(function () { if (document.getElementById('gwre')) gateWait(); }, 10000);
+  }).catch(function () { app.innerHTML = '<main class="gate"><h1>서버에 연결하지 못했어요</h1><p class="sub">인터넷을 확인하고 다시 눌러 주세요.</p><button class="go" id="gwre" type="button">다시 확인하기</button></main>'; document.getElementById('gwre').onclick = function () { gateWait(); }; });
+}
 function enter() {
+  if (!TP && ME && !GATE_OK) return gateWait();
   if (false && !TP && ME) { if (!PW) { ME = null; try { sessionStorage.removeItem('2t_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
   app.innerHTML = ''; window.XPRAC.open();
   var x = document.getElementById('exmX'), pg = document.getElementById('exmPg');
@@ -155,7 +169,7 @@ function teacher() {
   getRoster().catch(function () { return {}; }).then(function (R) {
     var cs = Object.keys(R || {}).filter(function (c) { return /^\d+$/.test(c) && c !== '0'; }).sort(function (a, b) { return a - b; });
     if (!TCLS || cs.indexOf(TCLS) < 0) TCLS = cs[0] || '1';
-    app.innerHTML = '<div class="teach"><div class="ttop"><b>📝 정기시험 연습실 2 · 선생님 화면</b><small id="tstat"></small><span class="sp"></span><button class="tbtn" id="tre">새로 고침</button><button class="tbtn" id="tdemo">연습실 미리 보기</button><button class="tbtn" id="tout">나가기</button></div>' +
+    app.innerHTML = '<div class="teach"><div class="ttop"><b>📝 정기시험 연습실 2 · 선생님 화면</b><small id="tstat"></small><span class="sp"></span><button class="tbtn" id="tgate">…</button><button class="tbtn" id="tre">새로 고침</button><button class="tbtn" id="tdemo">연습실 미리 보기</button><button class="tbtn" id="tout">나가기</button></div>' +
       '<div class="tabs" id="ttabs">' + cs.map(function (c) { return '<button data-c="' + esc(c) + '" class="' + (c === TCLS ? 'on' : '') + '">' + esc(c) + '반</button>'; }).join('') + '</div><div class="tbody" id="tbody"><p class="tiny">불러오는 중…</p></div></div>';
     document.getElementById('ttabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; TCLS = b.dataset.c; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); load(true); };
     document.getElementById('tre').onclick = function () { load(true); };
@@ -164,7 +178,17 @@ function teacher() {
     load(true); clearInterval(TTIMER); TTIMER = setInterval(function () { load(false); }, 30000);
   });
 }
+function tGate(set) {
+  var b = document.getElementById('tgate'); if (!b) return; var cls = TCLS;
+  var req = set ? { action: 'gateset', pin: tpin(), k: KIND, cls: cls, open: b.dataset.on !== '1' } : { action: 'gateget', k: KIND };
+  b.disabled = true; post(req).then(function (r) { if (!document.getElementById('tgate') || cls !== TCLS) return; if (r && r.error) { alert(r.error); }
+    var on = !!(r && r.gate && r.gate[String(cls)]); b.dataset.on = on ? '1' : ''; b.disabled = false;
+    b.textContent = on ? '🔓 ' + cls + '반 열림 · 닫기' : '🔒 ' + cls + '반 닫힘 · 열기'; b.style.background = on ? '#0f766e' : ''; b.style.color = on ? '#fff' : ''; })
+    .catch(function () { b.disabled = false; b.textContent = '연결 실패 · 다시'; });
+  b.onclick = function () { tGate(true); };
+}
 function load(showWait) {
+  if (showWait) tGate(false);
   var body = document.getElementById('tbody'), stat = document.getElementById('tstat'); if (!body) return; var cls = TCLS;
   if (showWait) body.innerHTML = '<p class="tiny">불러오는 중…</p>';
   post({ action: 'rows', pin: tpin(), cls: cls }).then(function (r) {
