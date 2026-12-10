@@ -29,7 +29,8 @@ function gate(msg) {
     '<div class="who" id="who">반과 번호를 고르면 이름이 나와요</div>' +
     '<label>여권 암호 <span class="small">— 통통 입자 여행에서 쓰던 암호와 같아요. 처음이면 지금 정하세요 (2~8자)</span><input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
     '<button class="go" type="submit">연습실 입장</button><p class="gmsg" id="gmsg" role="status">' + (msg || '푼 기록은 선생님의 구글 시트에 자동으로 저장돼요.') + '</p></form>' +
-    '<button class="ghost" id="gt" type="button">선생님 화면</button><div class="gtbox" id="gtbox" hidden><label>교사 비밀번호<input id="gpin" type="password" inputmode="numeric" autocomplete="off"></label><button type="button" id="gtgo">들어가기</button></div></main>';
+    '<button class="ghost" id="gt" type="button">👩‍🏫 선생님</button><div class="gtbox" id="gtbox" hidden><label>교사 비밀번호<input id="gpin" type="password" inputmode="numeric" autocomplete="off"></label><button type="button" id="gtgo">연습실 보기</button><button type="button" id="gtst" style="margin-top:6px;background:#fff;color:#16223a;border:1.5px solid #16223a">학생 현황</button>' +
+    '<label style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:13px;margin-top:8px;flex:1 1 100%"><input type="checkbox" id="gkeep" style="width:auto;margin:0"> 이 기기에서 기억하기 (선생님 기기에서만)</label><p class="small" style="margin:6px 0 0;flex:1 1 100%">선생님은 잠금 없이 모든 문항·해설·실전 모드를 볼 수 있어요. 기록은 남지 않아요.</p></div></main>';
   var f = document.getElementById('gf'), who = document.getElementById('who'), m = document.getElementById('gmsg');
   function entry() { return ((ROSTER || {})[f.cls.value] || []).filter(function (x) { return String(x.num) === f.num.value; })[0]; }
   function nums() { var list = ((ROSTER || {})[f.cls.value] || []).map(function (x) { return x.num; }).sort(function (a, b) { return a - b; });
@@ -51,10 +52,13 @@ function gate(msg) {
     }).catch(function () { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.</b>'; });
   };
   document.getElementById('gt').onclick = function () { var b = document.getElementById('gtbox'); b.hidden = !b.hidden; if (!b.hidden) document.getElementById('gpin').focus(); };
-  function tgo() { var pin = document.getElementById('gpin').value.trim(); if (!pin) return; m.textContent = '확인 중…';
-    post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; } try { sessionStorage.setItem('test_tpin', pin); } catch (x) { } teacher(); })
+  function tgo(where) { var pin = document.getElementById('gpin').value.trim(); if (!pin) { document.getElementById('gpin').focus(); return; } m.textContent = '확인 중…';
+    post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; }
+      try { sessionStorage.setItem('test_tpin', pin); if (document.getElementById('gkeep').checked) localStorage.setItem('test_tpin_keep', pin); } catch (x) { }
+      if (where === 'stat') teacher(); else preview(); })
       .catch(function () { m.innerHTML = '<b>서버에 연결하지 못했어요.</b>'; }); }
-  document.getElementById('gtgo').onclick = tgo; document.getElementById('gpin').onkeydown = function (e) { if (e.key === 'Enter') tgo(); };
+  document.getElementById('gtgo').onclick = function () { tgo('prac'); }; document.getElementById('gtst').onclick = function () { tgo('stat'); };
+  document.getElementById('gpin').onkeydown = function (e) { if (e.key === 'Enter') tgo('prac'); };
 }
 /* ── 잠금: 세 단원 연습(힘 탐정 · 통통 입자 여행 · 아라호 2)을 모두 마친 학생만 연다 ──
    ① 이 기기에 남은 각 앱의 연습 기록 ② 서버에 남은 기록(다른 기기에서 마친 학생): 힘 탐정은 반·번호로, 통통 입자 여행은 여권 암호로,
@@ -142,7 +146,9 @@ function enter() {
 }
 
 /* ── 선생님 화면 ── */
-function tpin() { try { return sessionStorage.getItem('test_tpin') || ''; } catch (e) { return ''; } }
+function tpin() { try { return sessionStorage.getItem('test_tpin') || localStorage.getItem('test_tpin_keep') || ''; } catch (e) { return ''; } }
+function tforget() { try { sessionStorage.removeItem('test_tpin'); localStorage.removeItem('test_tpin_keep'); } catch (e) { } }
+function preview() { TP = true; ME = null; clearInterval(TTIMER); enter(); }
 function teacher() {
   TP = true; ME = null; document.body.style.overflow = '';
   getRoster().catch(function () { return {}; }).then(function (R) {
@@ -153,7 +159,7 @@ function teacher() {
     document.getElementById('ttabs').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; TCLS = b.dataset.c; [].forEach.call(this.children, function (x) { x.classList.toggle('on', x === b); }); load(true); };
     document.getElementById('tre').onclick = function () { load(true); };
     document.getElementById('tdemo').onclick = function () { clearInterval(TTIMER); enter(); };
-    document.getElementById('tout').onclick = function () { try { sessionStorage.removeItem('test_tpin'); } catch (e) { } gate(); };
+    document.getElementById('tout').onclick = function () { tforget(); gate(); };
     load(true); clearInterval(TTIMER); TTIMER = setInterval(function () { load(false); }, 30000);
   });
 }
@@ -173,5 +179,5 @@ function load(showWait) {
 
 /* ── 시작 ── */
 var saved = null; try { saved = JSON.parse(sessionStorage.getItem('test_in') || 'null'); } catch (e) { }
-if (tpin()) teacher(); else if (saved && saved.cls) { ME = saved; enter(); } else gate();
+if (tpin()) { if (/stat/.test(location.hash)) teacher(); else preview(); } else if (saved && saved.cls) { ME = saved; enter(); } else gate();
 })();
