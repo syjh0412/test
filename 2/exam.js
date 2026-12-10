@@ -1117,13 +1117,14 @@ function renderExamPrac(){
  if(XMODE==="paper"&&!open)XMODE="step";
  const d=xDone(),fb=XS.xfull.best,nd=xnDone();
  let h=`<p class="xintro">힘의 작용 · 기체의 성질 · 지구와 달 — 선택형 ${XQ.length}문항 + 논술형 ${XN.length}문항. <b>한 문제씩</b> 풀면서 문항마다 <b>개념 도움</b>과 <b>보기별 해설</b>로 공부하고, <b>실전 모드</b>로 시험처럼 풀어 보세요. 실제 시험과 <b>형식은 같고 자료·수치는 다른</b> 연습 문항이에요. 푼 기록은 선생님께 전달돼요.</p>`;
- if(xDemo())h+=`<div class="xdemo">선생님 미리 보기 — 모든 모드가 열려 있고, 푼 기록은 저장되지 않아요.</div>`;
+ if(xDemo())h+=`<div class="xdemo">선생님 미리 보기 — 모든 모드가 열려 있고, 푼 기록은 저장되지 않아요. <button type="button" class="xbtn p" id="xKeyAll" style="margin-left:8px;padding:6px 12px">📖 정답·해설 모아 보기</button></div>`;
  h+=`<div class="xmodes"><button class="${XMODE==='step'?'on':''}" data-xm="step">① 한 문제씩 연습 <span class="pill ${d>=XQ.length?'g':d?'w':''}">${d}/${XQ.length}</span></button>
   <button class="${XMODE==='paper'?'on':''}" data-xm="paper" ${open?'':'disabled'}>② 실전 모드 ${open?(fb!=null?`<span class="pill g">최고 ${fb}/${XTOTAL}점</span>`:'<span class="pill">열림</span>'):`<span style="font-size:12px">🔒 ${XQ.length}문항을 모두 맞히면 열려요</span>`}</button>
   <button class="${XMODE==='essay'?'on':''}" data-xm="essay">③ 논술형 연습 <span class="pill ${nd>=XN.length?'g':nd?'w':''}">${nd}/${XN.length}</span></button></div>`;
  h+=XMODE==="step"?xStepHTML():XMODE==="essay"?xnHTML():xPaperHTML();
  xBody().innerHTML=h; xHead(); xBind(); if(XMODE==="essay")xnBind();
- xBody().querySelectorAll("[data-xm]").forEach(b=>b.onclick=()=>{XMODE=b.dataset.xm;renderExamPrac();xTopScroll();});}
+ xBody().querySelectorAll("[data-xm]").forEach(b=>b.onclick=()=>{XMODE=b.dataset.xm;if(XPAPER&&XPAPER.key)XPAPER=null;renderExamPrac();xTopScroll();});
+ const ka=document.getElementById("xKeyAll");if(ka)ka.onclick=()=>{const a={};XQ.forEach(q=>a[q.id]=q.ans);XPAPER={a:a,t0:Date.now(),sub:true,key:true,res:{s:XTOTAL,c:XQ.length,min:0,pts:0}};XMODE="paper";renderExamPrac();xTopScroll();};}
 
 function xStepHTML(){
  if(XCUR<0||XCUR>=XQ.length)XCUR=0;
@@ -1137,20 +1138,26 @@ function xStepHTML(){
   <div class="xnav"><button class="xbtn g" data-xj="${XCUR-1}" ${XCUR===0?'disabled':''}>← 이전 문제</button>${sv.ok&&!XRE[q.id]?`<button class="xbtn g" data-xre="${q.id}">🔁 이 문제 다시 풀기</button>`:""}${sv.ok&&!XRE[q.id]?`<button class="xbtn p" data-xj="${XCUR+1<XQ.length?XCUR+1:-1}">${XCUR+1<XQ.length?'다음 문제 →':(xAllDone()?'📝 실전 모드로 →':'안 푼 문제로 →')}</button>`:`<button class="xbtn g" data-xj="${XCUR+1}" ${XCUR+1>=XQ.length?'disabled':''}>건너뛰기 →</button>`}</div></div>`;
  return h;}
 
+function xKeyEssays(){
+ return '<div class="xpaper" style="margin-top:14px"><div class="xhead"><b>논술형 — 예시 답안과 채점 기준</b><span>'+XN.length+'문항 · '+XN.reduce((a,n)=>a+n.pts,0)+'점</span></div>'+XN.map((n,k)=>`<div style="padding:12px 4px;border-bottom:1px solid #ddd"><p class="xstem"><b class="qn">${k+1}.</b>${esc(n.stem)} <span class="xp">[${n.pts}점]</span></p><div class="xfig xwide">${n.fig()}</div>`+
+  n.subs.map((s,i)=>`<p style="margin:10px 0 4px"><b>(${i+1})</b> ${esc(s.q)} <span class="xp">[${s.pts}점]</span></p><div style="background:#eaf8ef;border-left:4px solid #2f9e63;border-radius:6px;padding:8px 10px;color:#123;line-height:1.7"><b>예시 답안</b> ${esc(n.model[i]||'')}</div>`).join('')+
+  `<table class="xtbl" style="margin-top:10px"><tr><th>채점 기준</th><th>점수</th></tr>${n.rubric.map(r=>`<tr><td style="text-align:left">${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('')+'</div>';}
 function xPaperHTML(){
  if(!XPAPER)XPAPER={a:{},t0:Date.now(),sub:false};
  const rev=XPAPER.sub,n=Object.keys(XPAPER.a).length;let h="";
- if(rev){const r=XPAPER.res;h+=`<div class="xcard"><h3>📊 채점 결과 — <b>${r.s} / ${XTOTAL}점</b> <span style="font-size:13px;color:#9fb3c8">(${r.c}/${XQ.length}문항 · ${r.min}분)</span></h3>
+ if(rev&&XPAPER.key){h+=`<div class="xcard"><h3>📖 정답·해설 (선생님용)</h3><p>모든 문항에 정답이 표시되고, 보기·선택지마다 맞고 틀린 까닭이 나와요. 맨 아래에 논술형 예시 답안과 채점 기준이 있어요.</p><button class="xbtn" id="xAgain" style="margin-top:8px">← 빈 시험지로 돌아가기</button></div>`;}
+ else if(rev){const r=XPAPER.res;h+=`<div class="xcard"><h3>📊 채점 결과 — <b>${r.s} / ${XTOTAL}점</b> <span style="font-size:13px;color:#9fb3c8">(${r.c}/${XQ.length}문항 · ${r.min}분)</span></h3>
    <div class="xprog">${XTOPICS.map(t=>{const qs=XQ.filter(q=>q.unit===t),k=qs.filter(q=>XPAPER.a[q.id]===q.ans).length;return `<div><span>${t}</span><span class="pill ${k>=qs.length?'g':k?'w':''}">${k}/${qs.length}</span></div>`;}).join("")}</div>
    <p style="margin-top:8px">${r.pts?`첫 실전 제출 보너스 +${r.pts}점이 들어갔어요. `:''}틀린 문항은 아래에서 내 답과 정답, 보기마다의 까닭을 확인해 봐.</p>
    <button class="xbtn p" id="xAgain" style="margin-top:8px">🔁 다시 풀기</button></div>`;}
  else h+=`<div class="xcard"><h3>📝 실전 모드 — 시험 시간처럼 쭉 풀어 보기</h3><p>개념 도움·해설 없이 시험지처럼 풀어요. 선택지 옆 ✕는 시험지에 연필로 지우는 것처럼 쓸 수 있어요. 다 풀면 맨 아래 <b>제출하기</b>. 처음 제출할 때 맞힌 문항 수만큼 연습 점수를 받아요.</p>
    <div class="xbar"><span>고른 답 <b id="xCnt">${n}</b> / ${XQ.length}</span><span>⏱ <b id="xClock">0:00</b></span></div></div>`;
- h+=`<div class="xpaper"><div class="xhead"><b>2026학년도 2학기 과학 · ${rev?'실전 연습 채점':'실전 연습'}</b><span>힘의 작용 · 기체의 성질 · 지구와 달 · ${XQ.length}문항 · ${XTOTAL}점</span></div><div class="xcols">`;
+ h+=`<div class="xpaper"><div class="xhead"><b>2026학년도 2학기 과학 · ${XPAPER.key?'정답·해설':rev?'실전 연습 채점':'실전 연습'}</b><span>힘의 작용 · 기체의 성질 · 지구와 달 · ${XQ.length}문항 · ${XTOTAL}점</span></div><div class="xcols">`;
  const seen=new Set();
  XQ.forEach((q,i)=>{if(q.grp&&!seen.has(q.grp)){seen.add(q.grp);h+=`<div class="xgrpbox"><p class="xgrp"><b>${xGrpRange(q)}</b> ${esc(XG[q.grp].stem)} 물음에 답하시오.</p><div class="xfig xwide">${XG[q.grp].fig()}</div></div>`;}
   h+=xItemHTML(q,i+1,rev?"review":"paper");});
  h+=`</div>${rev?"":`<button class="xbtn p" id="xSubmit" style="width:100%;margin-top:14px">제출하기</button><div id="xSubMsg"></div>`}</div>`;
+ if(XPAPER.key)h+=xKeyEssays();
  return h;}
 
 function xBind(){const B=xBody();
