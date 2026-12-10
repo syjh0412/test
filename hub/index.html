@@ -102,7 +102,17 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     </section>
   </div>
 
-  <h2>② 이렇게 공부해요</h2>
+  <h2>② 잠깐 쉬어 가기</h2>
+  <div class="grid">
+    <section class="card extra wide" style="--c:#6d5bd0">
+      <div class="top"><span class="ic" aria-hidden="true">🌕</span><div><div class="unit">지구와 달 · 마음 카드</div><h3>달이 전해 준 메시지</h3></div></div>
+      <p>달의 위상과 별자리를 그린 카드 40장 중 한 장을 뽑아 읽어요. 공부하다 지칠 때 요즘 내 마음을 돌아보고, 선생님께 한 줄 엽서도 보낼 수 있어요.</p>
+      <div class="how">카드 속 <b>달의 모양</b>이 삭·초승달·상현달·보름달 중 무엇인지도 맞혀 봐요.</div>
+      <div class="row"><a class="go" href="https://syjh0412.github.io/moon-message/?s=AKfycbyR9iRA2c2sfy2P2mW401Lq1GHl0N6zom_4yaPCsH7Gn3pzM-uGCU1EEXdSm5IH3KrKfg">카드 뽑으러 가기</a></div>
+    </section>
+  </div>
+
+  <h2>③ 이렇게 공부해요</h2>
   <ol class="steps">
     <li><b>1.</b> 단원별 연습을 하나씩 풀어요. 선택형을 모두 맞히면 🎉 팡파레가 울려요.</li>
     <li><b>2.</b> 세 단원을 모두 마치면 정기시험 연습실이 열려요. 알짜 24문항을 풀어요.</li>
@@ -140,7 +150,7 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
 
   var KEY="g1_hub_done",D={};
   try{D=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){D={};}
-  var cards=[].slice.call(document.querySelectorAll(".card"));
+  var cards=[].slice.call(document.querySelectorAll(".card[data-k]"));
   function paint(){var n=0;cards.forEach(function(c){var on=!!D[c.dataset.k];if(on)n++;c.classList.toggle("done",on);c.querySelector("input").checked=on;});
     document.getElementById("ptxt").textContent=n+" / "+cards.length+" 완료"+(n===cards.length?" 🎉 정말 수고했어!":"");
     document.getElementById("pbar").style.width=(n/cards.length*100)+"%";}
