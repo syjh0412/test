@@ -25,7 +25,7 @@ window.GTX = {
 function gate(msg) {
   clearInterval(TTIMER); TP = false; document.body.style.overflow = '';
   var old = null; try { old = JSON.parse(localStorage.getItem('test2_me') || 'null'); } catch (e) { }
-  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 2</h1><p class="sub">연습실 1과 같은 개념을 다른 자료로 한 번 더! 특히 많이 틀린 압력·부력·월식을 더 넣었어요.</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
+  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 2</h1><p class="sub">실제 시험과 같은 형식으로, 수치와 그림만 바꿔 한 번 더! 번호는 섞여 있어요.</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
     '<form class="gbox" id="gf"><div class="row2"><label>반<select name="cls"><option value="">불러오는 중…</option></select></label><label>번호<select name="num" disabled><option value="">반 먼저</option></select></label></div>' +
     '<div class="who" id="who">반과 번호를 고르면 이름이 나와요</div>' +
     '<label>여권 암호 <span class="small">— 통통 입자 여행에서 쓰던 암호와 같아요. 처음이면 지금 정하세요 (2~8자)</span><input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
