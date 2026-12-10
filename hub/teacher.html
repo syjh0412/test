@@ -38,6 +38,7 @@ tr.zero td.nm{color:#b3261e}
 .p2{background:#fff0c9;color:#7a5200}
 .p3{background:#d9f2e2;color:#135c36}
 .p4{background:#2f9e63;color:#fff}
+.rds{display:flex!important;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:3px}.rd{background:rgba(255,255,255,.7);color:#16223a;border-radius:5px;padding:0 5px;font-size:11.5px;white-space:nowrap}.rd b{font-size:12.5px}.rd.ing{outline:1px dashed #1f5fb8}.rd i{font-style:normal;color:#1f5fb8;margin-left:3px}.pc.p4 .rd{background:rgba(255,255,255,.9)}
 .tot{display:flex;align-items:center;gap:8px;min-width:150px}
 .tot .bar{flex:1;height:10px;background:#e6eaf1;border-radius:999px;overflow:hidden}
 .tot .bar i{display:block;height:100%;background:#2f9e63}
@@ -70,13 +71,13 @@ var API={
 };
 var APPS=[
  {k:"force",nm:"힘 탐정",unit:"힘의 작용",src:"force",url:"https://syjh0412.github.io/question/",
-  q:"f11 f12 f13 f21 f22 f23 f31 f32 f33 f41 f42 f43 f51 f52 f53 f61 f62 f63 f71 f72 f73".split(" "),n:["n1","n2","n3"]},
+  q:"f11 f12 f13 f21 f22 f23 f31 f32 f33 f41 f42 f43 f51 f52 f53 f61 f62 f63 f71 f72 f73".split(" "),pts:[3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5],n:["n1","n2","n3"]},
  {k:"gas",nm:"통통 입자 여행",unit:"기체의 성질",src:"gas",url:"https://syjh0412.github.io/gas-trip/#teacher",
-  q:"g12 g13 g21 g23 g31 g33 g41 g42 g51 g52 g61 g63 g71 g73".split(" "),n:["n1","n2"]},
+  q:"g12 g13 g21 g23 g31 g33 g41 g42 g51 g52 g61 g63 g71 g73".split(" "),pts:[4, 4, 3, 4, 4, 5, 5, 4, 4, 4, 4, 5, 4, 5],n:["n1","n2"]},
  {k:"moon",nm:"아라호 2",unit:"지구와 달",src:"moon",url:"https://syjh0412.github.io/araho-earthmoon/",
-  q:"x11 x1 x2 x3 x12 x13 x5 x14 x15 x7 x18 x17 x9b".split(" "),n:["n4","n2"]},
+  q:"x11 x1 x2 x3 x12 x13 x5 x14 x15 x7 x18 x17 x9b".split(" "),pts:[4, 3, 3, 4, 4, 4, 4, 4, 4, 3, 4, 4, 5],n:["n4","n2"]},
  {k:"final",nm:"정기시험 연습실",unit:"세 단원 종합",src:"gas",url:"../",
-  q:"t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13b t14 t15 t16 t17 t18 t19 t20 t21 t22".split(" "),n:["e1","e2"]}
+  q:"t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13b t14 t15 t16 t17 t18 t19 t20 t21 t22".split(" "),pts:[3, 4, 4, 5, 4, 5, 5, 3, 4, 4, 3, 5, 5, 5, 4, 3, 4, 4, 4, 4, 3, 5],n:["e1","e2"]}
 ];
 var SRC={gas:"통통 입자 여행·정기시험 연습실",force:"힘 탐정",moon:"아라호 2"};
 var app=document.getElementById("app");
@@ -109,15 +110,19 @@ function loadClass(c){
     (r.items||[]).forEach(function(x){if(x.cls!=null&&String(x.cls)!==String(c))return;slot(x.num,x.name).force=obj(x.json);}); /* 같은 학생이 여러 줄이면 마지막 줄이 남는다 */
   }).catch(function(e){E.force=String(e);});
   var d=jsonp(API.moon,{s:2,action:"roster",pin:PIN.moon,cls:c}).then(function(r){
-    (r.rows||[]).forEach(function(x){if(String(x.cls)!==String(c))return;var st=obj(x.state);slot(x.num,x.name).moon={exam:st.exam||{},essay:st.essay||{},xfull:st.xfull||{}};});
+    (r.rows||[]).forEach(function(x){if(String(x.cls)!==String(c))return;var st=obj(x.state);slot(x.num,x.name).moon={exam:st.exam||{},essay:st.essay||{},xfull:st.xfull||{},rd:st.rd||[]};});
   }).catch(function(e){E.moon=String(e);});
   return Promise.all([a,b,d]).then(function(){DATA[c]=M;ERR[c]=E;});
 }
-function stat(s,A){var d=s[A.k];if(!d)return{done:0,first:0,es:0,best:null,any:false};
+/* 회차 점수: 그 회차에서 처음 시도에 맞힌 문항의 배점 합. 1차 = 처음 풀이, 2차부터 = 복습(rd) */
+function rscore(ex,A){var s=0,d=0;A.q.forEach(function(id,i){var v=ex&&ex[id];if(v&&v.ok){d++;if(v.t===1&&!v.gv)s+=A.pts[i];}});return{s:s,d:d};}
+function fullPts(A){return A.pts.reduce(function(a,b){return a+b;},0);}
+function stat(s,A){var d=s[A.k];if(!d)return{done:0,first:0,es:0,best:null,any:false,r:[]};
   var ex=d.exam||{},es=d.essay||{},xf=d.xfull||{},done=0,first=0;
   A.q.forEach(function(id){var v=ex[id];if(!v)return;if(v.ok||v.gv){done++;if(v.ok&&v.t===1&&!v.gv)first++;}});
+  var r=[];if(done){var o=rscore(ex,A);r.push({s:o.s,d:o.d,end:o.d>=A.q.length});(d.rd||[]).forEach(function(z){var c=rscore(z.exam,A);r.push({s:c.s,d:c.d,end:!!z.end});});}
   var e=A.n.filter(function(id){return es[id]&&es[id].ok;}).length;
-  return{done:done,first:first,es:e,best:xf.n?xf.best:null,any:done>0||e>0||!!xf.n||Object.keys(ex).length>0};}
+  return{done:done,first:first,es:e,best:xf.n?xf.best:null,r:r,any:done>0||e>0||!!xf.n||Object.keys(ex).length>0};}
 function lvl(p){return p<=0?0:p<0.34?1:p<0.67?2:p<1?3:4;}
 function students(c){var M=DATA[c]||{};return Object.keys(M).map(function(k){return M[k];}).filter(function(s){return /^\d+$/.test(s.num)&&s.num!=="0";})
   .map(function(s){var st={},dn=0,tt=0;APPS.forEach(function(A){st[A.k]=stat(s,A);dn+=st[A.k].done;tt+=A.q.length;});return{s:s,st:st,p:dn/tt};});}
@@ -149,11 +154,13 @@ function refresh(first){
     if(first&&wrong.length){clearInterval(TIMER);return gate(wrong.map(function(k){return SRC[k];}).join(", ")+"의 비밀번호가 달라요. 그 칸만 다시 넣어 주세요.",wrong);}
     var d=new Date();STAMP=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);draw();});
 }
-function cell(st,A){var p=st.done/A.q.length,x=[];
-  if(st.done)x.push("처음에 맞힘 "+st.first);if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 "+st.best+"점");
-  return '<span class="pc p'+lvl(p)+'" title="'+esc(A.nm+": 푼 문항 "+st.done+"/"+A.q.length+(x.length?" · "+x.join(" · "):""))+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(x.length?'<small>'+esc(x.slice(1).join(" · ")||x[0])+'</small>':'')+'</span>';}
+function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A);
+  if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 최고 "+st.best+"점");
+  var rs=st.r.map(function(z,k){return '<span class="rd'+(z.end?'':' ing')+'">'+(k+1)+'차 <b>'+z.s+'</b>'+(z.end?'':'<i>'+z.d+'/'+A.q.length+'</i>')+'</span>';}).join('');
+  var tip=A.nm+" · 선택형 "+T+"점 만점 · 푼 문항 "+st.done+"/"+A.q.length+st.r.map(function(z,k){return " · "+(k+1)+"차 "+z.s+"점"+(z.end?"":" (푸는 중)");}).join("")+(x.length?" · "+x.join(" · "):"");
+  return '<span class="pc p'+lvl(p)+'" title="'+esc(tip)+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
 function tot(p){return '<div class="tot"><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div><span>'+Math.round(p*100)+'%</span></div>';}
-function legend(){return '<p class="lg"><span class="pc p0">– 시작 전</span><span class="pc p1">조금</span><span class="pc p2">절반쯤</span><span class="pc p3">거의</span><span class="pc p4">다 풂</span> 칸의 숫자는 <b>푼 문항 / 전체 문항</b>(맞혔거나 해설을 보고 넘어간 문항)</p>';}
+function legend(){return '<p class="lg">점수: <b>1차</b> = 처음 풀이, <b>2차</b>부터 = ‘처음부터 다시 풀기’ 복습. 그 회차에서 처음 시도에 맞힌 문항의 배점 합(선택형). 만점: '+APPS.map(function(A){return esc(A.nm)+' '+fullPts(A)+'점';}).join(' · ')+'</p><p class="lg"><span class="pc p0">– 시작 전</span><span class="pc p1">조금</span><span class="pc p2">절반쯤</span><span class="pc p3">거의</span><span class="pc p4">다 풂</span> 칸의 숫자는 <b>푼 문항 / 전체 문항</b>(맞혔거나 해설을 보고 넘어간 문항)</p>';}
 function errBox(c){var E={};(c?[c]:CLS).forEach(function(x){Object.keys(ERR[x]||{}).forEach(function(k){E[k]=ERR[x][k];});});
   var ks=Object.keys(E);return ks.length?'<div class="err">불러오지 못한 곳: '+ks.map(function(k){return esc(SRC[k])+" ("+esc(E[k])+")";}).join(", ")+' — 그 칸은 비어 보일 수 있어요.</div>':'';}
 function draw(){
@@ -173,8 +180,9 @@ function allHTML(){
     APPS.map(function(A){return '<th>'+esc(A.unit)+'<br><span style="font-weight:500">'+esc(A.nm)+'</span></th>';}).join("")+'<th>전체 진행</th><th>아직 시작 안 함</th></tr></thead><tbody>';
   CLS.forEach(function(c){var L=students(c),n=L.length||1;
     h+='<tr><td class="nm"><button class="btn" data-go="'+esc(c)+'">'+esc(c)+'반 ›</button></td><td>'+L.length+'명</td>';
-    APPS.forEach(function(A){var sum=0,st=0,fin=0;L.forEach(function(r){sum+=r.st[A.k].done;if(r.st[A.k].done)st++;if(r.st[A.k].done>=A.q.length)fin++;});var p=sum/(n*A.q.length);
-      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'%">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small></span></td>';});
+    APPS.forEach(function(A){var sum=0,st=0,fin=0,a1=[],a2=[];L.forEach(function(r){var S=r.st[A.k];sum+=S.done;if(S.done)st++;if(S.done>=A.q.length)fin++;if(S.r[0]&&S.r[0].end)a1.push(S.r[0].s);if(S.r[1]&&S.r[1].end)a2.push(S.r[1].s);});var p=sum/(n*A.q.length);
+      var av=function(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):"-";};
+      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'% · 점수 평균은 그 회차를 다 푼 학생만">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small><small class="rds"><span class="rd">1차 평균 <b>'+av(a1)+'</b></span>'+(a2.length?'<span class="rd">2차 평균 <b>'+av(a2)+'</b> ('+a2.length+'명)</span>':'')+'</small></span></td>';});
     var P=L.reduce(function(a,r){return a+r.p;},0)/n,z=L.filter(function(r){return r.p===0;}).length;
     h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td></tr>';});
   return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';
