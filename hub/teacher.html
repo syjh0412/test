@@ -77,9 +77,11 @@ var APPS=[
  {k:"moon",nm:"아라호 2",unit:"지구와 달",src:"moon",url:"https://syjh0412.github.io/araho-earthmoon/",
   q:"x11 x1 x2 x3 x12 x13 x5 x14 x15 x7 x18 x17 x9b".split(" "),pts:[4, 3, 3, 4, 4, 4, 4, 4, 4, 3, 4, 4, 5],n:["n4","n2"]},
  {k:"final",nm:"정기시험 연습실",unit:"세 단원 종합",src:"gas",url:"../",
-  q:"t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13b t14 t15 t16 t17 t18 t19 t20 t21 t22".split(" "),pts:[3, 4, 4, 5, 4, 5, 5, 3, 4, 4, 3, 5, 5, 5, 4, 3, 4, 4, 4, 4, 3, 5],n:["e1","e2"]}
+  q:"t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13b t14 t15 t16 t17 t18 t19 t20 t21 t22".split(" "),pts:[3, 4, 4, 5, 4, 5, 5, 3, 4, 4, 3, 5, 5, 5, 4, 3, 4, 4, 4, 4, 3, 5],n:["e1","e2"]},
+ {k:"final2",nm:"연습실 2",unit:"한 번 더",src:"gas",url:"../2/",
+  q:"s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 s22".split(" "),pts:[3, 4, 4, 4, 5, 4, 4, 5, 5, 4, 4, 3, 4, 4, 4, 5, 4, 4, 4, 4, 3, 5],n:["e1","e2"]}
 ];
-var SRC={gas:"통통 입자 여행·정기시험 연습실",force:"힘 탐정",moon:"아라호 2"};
+var SRC={gas:"통통 입자 여행·정기시험 연습실 1·2",force:"힘 탐정",moon:"아라호 2"};
 var app=document.getElementById("app");
 var PIN={},ROSTER=null,CLS=[],TAB="all",DATA={},ERR={},SORT="num",TIMER=null,STAMP="";
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -104,7 +106,7 @@ function loadClass(c){
   function slot(num,name){num=String(num);if(!M[num])M[num]={num:num,name:name||""};else if(name&&(!M[num].name||/\*/.test(M[num].name)))M[num].name=name;return M[num];} /* 입장용 명단은 이름 가운데가 가려져 있어, 기록에 있는 온전한 이름으로 바꾼다 */
   ((ROSTER||{})[c]||[]).forEach(function(s){if(s&&typeof s==="object")slot(s.num,s.name);});
   var a=post({action:"rows",pin:PIN.gas,cls:c}).then(function(r){if(r.error)throw r.error;
-    (r.rows||[]).forEach(function(x){if(x.key==="exam")slot(x.num,x.name).gas=obj(x.val);else if(x.key==="final")slot(x.num,x.name).final=obj(x.val);});
+    (r.rows||[]).forEach(function(x){if(x.key==="exam")slot(x.num,x.name).gas=obj(x.val);else if(x.key==="final")slot(x.num,x.name).final=obj(x.val);else if(x.key==="final2")slot(x.num,x.name).final2=obj(x.val);});
   }).catch(function(e){E.gas=String(e&&e.message||e);});
   var b=jsonp(API.force,{action:"examList",pin:PIN.force,cls:c}).then(function(r){
     (r.items||[]).forEach(function(x){if(x.cls!=null&&String(x.cls)!==String(c))return;slot(x.num,x.name).force=obj(x.json);}); /* 같은 학생이 여러 줄이면 마지막 줄이 남는다 */
