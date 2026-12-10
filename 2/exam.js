@@ -1186,7 +1186,7 @@ function xKeyNotes(q,all){const fd=XFOUND[q.id]||new Set(),done=all||xKeysDone(q
 /* ── 화면 ── */
 function renderExamPrac(){
  const open=true;
- if(!XMODE)XMODE=xAllDone()?"paper":"step";
+ if(!XMODE)XMODE="paper";
  if(XMODE==="paper"&&!open)XMODE="step";
  const d=xDone(),fb=XS.xfull.best,nd=xnDone();
  let h=`<p class="xintro">힘의 작용 · 기체의 성질 · 지구와 달 — 선택형 ${XQ.length}문항 + 논술형 ${XN.length}문항. <b>한 문제씩</b> 풀면서 문항마다 <b>개념 도움</b>과 <b>선택지별 해설</b>로 공부하고, <b>실전 모드</b>로 시험처럼 풀어 보세요. 실제 시험과 <b>형식은 같고 자료·수치는 다른</b> 연습 문항이에요. 푼 기록은 선생님께 전달돼요.</p>`;
