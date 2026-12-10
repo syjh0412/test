@@ -192,6 +192,9 @@ function silentSync() {
   }).catch(function () { });
 }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') silentSync(); });
+/* 통합 현황판(hub/teacher.html)에서 '문항·학생 보기'로 열면: 잠깐 넘겨준 교사 비밀번호를 받아 그 반 선생님 화면으로 바로 연다 */
+(function () { try { var h = JSON.parse(localStorage.getItem('test_tpin_hand') || 'null'); if (h && h.pin && h.exp > Date.now()) sessionStorage.setItem('test_tpin', h.pin); } catch (e) { }
+  var mc = /cls=(\d+)/.exec(location.hash); if (mc) TCLS = mc[1]; })();
 if (tpin()) { if (/stat/.test(location.hash)) teacher(); else preview(); }
 else if (saved && saved.cls) { ME = saved; if (PW) { app.innerHTML = '<main class="gate"><h1>🔄 기록을 불러오고 있어요</h1><p class="sub">다른 기기에서 푼 것까지 함께 가져와요…</p></main>'; silentSync().then(enter); } else enter(); }
 else gate();

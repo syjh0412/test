@@ -3,7 +3,7 @@
 (function () {
 'use strict';
 var API = "https://script.google.com/macros/s/AKfycbxbvXQSs2h9tIhctngXsC4tdaWXCe8lGf3iz2iLqOJQBaazbtuyjCnONKZuI2IJFWVUMg/exec";
-var KIND = 'final2';
+var KIND = 'final2n';
 var app = document.getElementById('app');
 var ME = null, TP = false, ROSTER = null, TCLS = null, TTIMER = null, TROWS = [];
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -24,8 +24,8 @@ window.GTX = {
 /* ── 학생 입장 ── */
 function gate(msg) {
   clearInterval(TTIMER); TP = false; document.body.style.overflow = '';
-  var old = null; try { old = JSON.parse(localStorage.getItem('test2_me') || 'null'); } catch (e) { }
-  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 2</h1><p class="sub">실제 시험과 같은 형식으로, 수치와 그림만 바꿔 한 번 더! 번호는 섞여 있어요.</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
+  var old = null; try { old = JSON.parse(localStorage.getItem('2t_me') || 'null'); } catch (e) { }
+  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 2</h1><p class="sub">이번에는 ①~⑤ 중 옳은 것을 모두 골라요. 정답은 1개일 수도, 2~3개일 수도 있어요!</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
     '<form class="gbox" id="gf"><div class="row2"><label>반<select name="cls"><option value="">불러오는 중…</option></select></label><label>번호<select name="num" disabled><option value="">반 먼저</option></select></label></div>' +
     '<div class="who" id="who">반과 번호를 고르면 이름이 나와요</div>' +
     '<label>여권 암호 <span class="small">— 통통 입자 여행에서 쓰던 암호와 같아요. 처음이면 지금 정하세요 (2~8자)</span><input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
@@ -48,7 +48,7 @@ function gate(msg) {
     btn.disabled = true; btn.textContent = '확인 중…';
     post({ action: 'login', cls: c, num: n, name: e ? e.name : '', code: code }).then(function (r) {
       if (r.error) { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>' + (/lock|Exception/i.test(String(r.error)) ? '서버가 잠시 바빠요. 3~5초 뒤에 다시 눌러 주세요.' : esc(r.error)) + '</b>'; return; }
-      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; SFINAL = r.final2 || null; PW = code; try { sessionStorage.setItem('test_pw', code); } catch (x) { } CS = ''; MOONMSG = ''; try { localStorage.setItem('test2_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('test2_in', JSON.stringify(ME)); } catch (x) { }
+      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; SFINAL = r.final2n || null; PW = code; try { sessionStorage.setItem('test_pw', code); } catch (x) { } CS = ''; MOONMSG = ''; try { localStorage.setItem('2t_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('2t_in', JSON.stringify(ME)); } catch (x) { }
       enter();
     }).catch(function () { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.</b>'; });
   };
@@ -125,7 +125,7 @@ function lock(msg, checked) {
     '<button class="ghost" id="lout" type="button">나가기</button> <button class="ghost" id="lt" type="button">선생님이 열어 주기</button><div class="gtbox" id="ltbox" hidden><label>교사 비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="off"></label><button type="button" id="ltgo">열기</button></div></main>';
   var m = document.getElementById('lmsg');
   document.getElementById('lre').onclick = function () { lock('다시 확인했어요. 아직 남은 연습이 있어요. 선택형 문항을 모두 맞혀야 완료예요.'); };
-  document.getElementById('lout').onclick = function () { ME = null; try { sessionStorage.removeItem('test2_in'); } catch (e) { } gate(); };
+  document.getElementById('lout').onclick = function () { ME = null; try { sessionStorage.removeItem('2t_in'); } catch (e) { } gate(); };
   [].forEach.call(app.querySelectorAll('[data-cgo]'), function (b) { b.onclick = function () {
     var u = UNITS.filter(function (x) { return x.k === b.dataset.cgo; })[0], v = app.querySelector('[data-code="' + u.k + '"]').value.trim();
     if (!v) return;
@@ -137,11 +137,11 @@ function lock(msg, checked) {
     post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; } setFlag('open'); enter(); }).catch(function () { m.innerHTML = '<b>서버에 연결하지 못했어요.</b>'; }); };
 }
 function enter() {
-  if (!TP && ME && UNITS.some(function (u) { return !unitDone(u); })) { if (!PW) { ME = null; try { sessionStorage.removeItem('test2_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
+  if (!TP && ME && UNITS.some(function (u) { return !unitDone(u); })) { if (!PW) { ME = null; try { sessionStorage.removeItem('2t_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
   app.innerHTML = ''; window.XPRAC.open();
   var x = document.getElementById('exmX'), pg = document.getElementById('exmPg');
   x.textContent = TP ? '← 선생님 화면' : '나가기';
-  x.onclick = function () { window.XPRAC.close(); if (TP) teacher(); else { ME = null; try { sessionStorage.removeItem('test2_in'); } catch (e) { } gate(); } };
+  x.onclick = function () { window.XPRAC.close(); if (TP) teacher(); else { ME = null; try { sessionStorage.removeItem('2t_in'); } catch (e) { } gate(); } };
   if (!TP && ME && pg && !document.getElementById('exmWho')) { var s = document.createElement('span'); s.id = 'exmWho'; s.className = 'pg'; pg.parentNode.insertBefore(s, pg); }
   var w = document.getElementById('exmWho'); if (w) w.textContent = TP ? '' : ME.cls + '반 ' + ME.num + '번 ' + ME.name + ' ·';
 }
@@ -179,7 +179,7 @@ function load(showWait) {
 }
 
 /* ── 시작 ── */
-var saved = null; try { saved = JSON.parse(sessionStorage.getItem('test2_in') || 'null'); } catch (e) { }
+var saved = null; try { saved = JSON.parse(sessionStorage.getItem('2t_in') || 'null'); } catch (e) { }
 try { PW = sessionStorage.getItem('test_pw') || ''; } catch (e) { }
 /* 새로고침해도 다른 기기에서 한 기록이 보이게: 이 탭에서 입장했던 학생이면 서버 기록을 다시 받아 합친다 */
 function silentSync() {
@@ -187,11 +187,14 @@ function silentSync() {
   var who = ME.cls + '-' + ME.num;
   return post({ action: 'login', cls: ME.cls, num: ME.num, name: ME.name || '', code: PW }).then(function (r) {
     if (!r || r.error || !ME || ME.cls + '-' + ME.num !== who) return;
-    GASX = (r.state && r.state.xm) || GASX; SFINAL = r.final2 || SFINAL;
+    GASX = (r.state && r.state.xm) || GASX; SFINAL = r.final2n || SFINAL;
     try { window.dispatchEvent(new Event('xprac:sync')); } catch (e) { }
   }).catch(function () { });
 }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') silentSync(); });
+/* 통합 현황판(hub/teacher.html)에서 '문항·학생 보기'로 열면: 잠깐 넘겨준 교사 비밀번호를 받아 그 반 선생님 화면으로 바로 연다 */
+(function () { try { var h = JSON.parse(localStorage.getItem('test_tpin_hand') || 'null'); if (h && h.pin && h.exp > Date.now()) sessionStorage.setItem('test_tpin', h.pin); } catch (e) { }
+  var mc = /cls=(\d+)/.exec(location.hash); if (mc) TCLS = mc[1]; })();
 if (tpin()) { if (/stat/.test(location.hash)) teacher(); else preview(); }
 else if (saved && saved.cls) { ME = saved; if (PW) { app.innerHTML = '<main class="gate"><h1>🔄 기록을 불러오고 있어요</h1><p class="sub">다른 기기에서 푼 것까지 함께 가져와요…</p></main>'; silentSync().then(enter); } else enter(); }
 else gate();
