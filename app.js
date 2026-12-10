@@ -46,7 +46,7 @@ function gate(msg) {
     btn.disabled = true; btn.textContent = '확인 중…';
     post({ action: 'login', cls: c, num: n, name: e ? e.name : '', code: code }).then(function (r) {
       if (r.error) { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>' + (/lock|Exception/i.test(String(r.error)) ? '서버가 잠시 바빠요. 3~5초 뒤에 다시 눌러 주세요.' : esc(r.error)) + '</b>'; return; }
-      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; try { localStorage.setItem('test_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('test_in', JSON.stringify(ME)); } catch (x) { }
+      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; PW = code; CS = ''; MOONMSG = ''; try { localStorage.setItem('test_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('test_in', JSON.stringify(ME)); } catch (x) { }
       enter();
     }).catch(function () { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.</b>'; });
   };
@@ -57,8 +57,32 @@ function gate(msg) {
   document.getElementById('gtgo').onclick = tgo; document.getElementById('gpin').onkeydown = function (e) { if (e.key === 'Enter') tgo(); };
 }
 /* ── 잠금: 세 단원 연습(힘 탐정 · 통통 입자 여행 · 아라호 2)을 모두 마친 학생만 연다 ──
-   서버를 새로 고치지 않고 확인한다: ① 이 기기에 남은 각 앱의 연습 기록 ② 통통 입자 여행은 로그인 때 함께 오는 여권 기록
-   ③ 다른 기기에서 마친 학생은 각 앱이 보여 주는 '완료 암호' ④ 선생님 비밀번호로 열어 주기 */
+   ① 이 기기에 남은 각 앱의 연습 기록 ② 서버에 남은 기록(다른 기기에서 마친 학생): 힘 탐정은 반·번호로, 통통 입자 여행은 여권 암호로,
+   아라호는 콜사인으로 읽는다(여권 암호와 같으면 자동) ③ 각 앱이 보여 주는 '완료 암호' ④ 선생님 비밀번호로 열어 주기 */
+var API_FORCE = 'https://script.google.com/macros/s/AKfycbxxP2vCoD8f3q7nGbX8aga4kYP9_cX6r6vQum7YWVfRGcWcLO96vmxmXX0YEg1c7-g/exec';
+var API_MOON = 'https://script.google.com/macros/s/AKfycbxNm28yoKc0w33ZKzgVZspQVUxzagBU1oewJEIJef4qILhxR93avtzHD3llbvumzJlaBA/exec';
+var PW = '', CS = '', MOONMSG = '', jseq = 0;
+function jsonp(api, params) { return new Promise(function (done, fail) {
+  var cb = 'tcb_' + (++jseq) + '_' + Date.now(), sc, q = ['callback=' + cb];
+  var timer = setTimeout(function () { clean(); fail('시간 초과'); }, 25000);
+  function clean() { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (sc && sc.parentNode) sc.parentNode.removeChild(sc); }
+  window[cb] = function (res) { clean(); if (res && res.ok) done(res); else fail((res && res.error) || '오류'); };
+  for (var k in params) { if (params[k] != null) q.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); }
+  sc = document.createElement('script'); sc.src = api + '?' + q.join('&'); sc.onerror = function () { clean(); fail('연결 실패'); }; document.head.appendChild(sc); }); }
+function pj(v) { if (v && typeof v === 'object') return v; try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
+/* 서버에 남은 기록으로 다시 확인한다. 아직 열리지 않은 단원만 묻는다. */
+function serverCheck() {
+  var jobs = [], U = {}; UNITS.forEach(function (u) { U[u.k] = u; });
+  if (!unitDone(U.force)) jobs.push(jsonp(API_FORCE, { action: 'examGet', cls: ME.cls, num: ME.num }).then(function (r) { var d = pj(r.json); if (d && allOk(d.exam, U.force.q)) setFlag('force'); }).catch(function () { }));
+  if (!unitDone(U.gas) && PW) jobs.push(post({ action: 'login', cls: ME.cls, num: ME.num, name: ME.name || '', code: PW }).then(function (r) { var x = r && r.state && r.state.xm; if (x && allOk(x.exam, U.gas.q)) setFlag('gas'); }).catch(function () { }));
+  if (!unitDone(U.moon) && (CS || PW)) jobs.push(jsonp(API_MOON, { s: 2, action: 'names' }).then(function (r) {
+    var e = ((r.roster || {})[String(ME.cls)] || []).filter(function (x) { return String(x.num) === String(ME.num); })[0];
+    if (!e || !e.set) { MOONMSG = '아라호에 아직 들어간 적이 없어요.'; return; } /* 콜사인을 정한 적이 없으면 묻지 않는다(여기서 새로 정해지지 않게) */
+    return jsonp(API_MOON, { s: 2, action: 'login', cls: ME.cls, num: ME.num, code: CS || PW }).then(function (r2) { var st = r2.state || {}; MOONMSG = ''; if (allOk(st.exam, U.moon.q)) setFlag('moon'); else MOONMSG = '아라호 기록을 확인했어요. 아직 남은 문항이 있어요.'; })
+      .catch(function (err) { MOONMSG = /콜사인/.test(String(err)) ? 'need' : ''; });
+  }).catch(function () { }));
+  return Promise.all(jobs);
+}
 var UNITS = [
   { k: 'force', unit: '힘의 작용', nm: '힘 탐정 사무소', btn: '📝 시험 연습', url: 'https://syjh0412.github.io/question/', salt: 1373, ls: function (c, n) { return 'fd_exam_' + c + '-' + n; },
     q: 'f11 f12 f13 f21 f22 f23 f31 f32 f33 f41 f42 f43 f51 f52 f53 f61 f62 f63 f71 f72 f73'.split(' ') },
@@ -79,31 +103,36 @@ function unitDone(u) {
   if ((d && allOk(d.exam, u.q)) || (u.k === 'gas' && GASX && allOk(GASX.exam, u.q))) { setFlag(u.k); return true; }
   return false;
 }
-function lock(msg) {
+function lock(msg, checked) {
   document.body.style.overflow = '';
   var left = UNITS.filter(function (u) { return !unitDone(u); });
   if (!left.length) return enter();
+  if (!checked) { app.innerHTML = '<main class="gate"><h1>🔎 연습 기록을 확인하고 있어요</h1><p class="sub">집이나 다른 기기에서 푼 기록도 함께 찾아요. 잠깐만요…</p></main>'; serverCheck().then(function () { lock(msg, true); }); return; }
   var n = UNITS.length - left.length;
   app.innerHTML = '<main class="gate"><h1>🔒 정기시험 연습실은 마지막 단계예요</h1><p class="sub">' + esc(ME.cls) + '반 ' + esc(ME.num) + '번 ' + esc(ME.name || '') + ' · 세 단원 연습을 모두 마치면 열려요 (' + n + ' / 3 완료)</p>' +
     '<div class="gbox">' + UNITS.map(function (u) { var ok = left.indexOf(u) < 0;
       return '<div style="padding:10px 0;border-bottom:1px solid #e6eaf1"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">' + (ok ? '✅' : '🔒') + '</span><div style="flex:1"><b>' + esc(u.nm) + '</b><br><span class="small">' + esc(u.unit) + ' · ' + (ok ? '완료!' : '들어가서 ' + esc(u.btn) + '의 선택형 문항을 모두 맞혀요') + '</span></div>' +
         (ok ? '' : '<a href="' + u.url + '" style="background:#16223a;color:#fff;text-decoration:none;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap">하러 가기</a>') + '</div>' +
-        (ok ? '' : '<div style="display:flex;gap:6px;margin-top:8px"><input data-code="' + u.k + '" inputmode="numeric" maxlength="4" placeholder="다른 기기에서 마쳤다면 완료 암호 4자리" autocomplete="off" style="flex:1;margin:0"><button type="button" data-cgo="' + u.k + '" style="border:1.5px solid #16223a;background:#fff;border-radius:9px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer">확인</button></div>') + '</div>'; }).join('') +
+        (ok ? '' : (u.k === 'moon' && MOONMSG && MOONMSG !== 'need' ? '<div class="small" style="margin-top:6px">' + esc(MOONMSG) + '</div>' : '') +
+          '<div style="display:flex;gap:6px;margin-top:8px"><input data-code="' + u.k + '" maxlength="8" placeholder="' + (u.k === 'moon' ? '다른 기기에서 마쳤다면 아라호 콜사인' : '안 열리면: 완료 암호 4자리') + '" autocomplete="off" autocapitalize="off" style="flex:1;margin:0"><button type="button" data-cgo="' + u.k + '" style="border:1.5px solid #16223a;background:#fff;border-radius:9px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer">확인</button></div>') + '</div>'; }).join('') +
     '<button class="go" type="button" id="lre" style="margin-top:14px">다 했어요 · 다시 확인</button><p class="gmsg" id="lmsg" role="status">' + (msg || '조금만 더! 하나씩 끝내다 보면 어느새 여기까지 와 있을 거야 💪') + '</p></div>' +
     '<p class="sub" style="margin-top:14px"><a href="hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
     '<button class="ghost" id="lout" type="button">나가기</button> <button class="ghost" id="lt" type="button">선생님이 열어 주기</button><div class="gtbox" id="ltbox" hidden><label>교사 비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="off"></label><button type="button" id="ltgo">열기</button></div></main>';
   var m = document.getElementById('lmsg');
-  document.getElementById('lre').onclick = function () { lock('아직 남은 연습이 있어요. 이 기기에서 그 앱의 시험 연습을 한 번 열어 보거나, 완료 암호를 넣어 주세요.'); };
+  document.getElementById('lre').onclick = function () { lock('다시 확인했어요. 아직 남은 연습이 있어요. 선택형 문항을 모두 맞혀야 완료예요.'); };
   document.getElementById('lout').onclick = function () { ME = null; try { sessionStorage.removeItem('test_in'); } catch (e) { } gate(); };
   [].forEach.call(app.querySelectorAll('[data-cgo]'), function (b) { b.onclick = function () {
     var u = UNITS.filter(function (x) { return x.k === b.dataset.cgo; })[0], v = app.querySelector('[data-code="' + u.k + '"]').value.trim();
-    if (v === unitCode(u)) { setFlag(u.k); lock('✅ ' + u.nm + ' 완료 확인!'); } else m.innerHTML = '<b>완료 암호가 달라요. ' + esc(u.nm) + '에서 연습을 모두 마치면 화면 위에 암호가 나와요.</b>'; }; });
+    if (!v) return;
+    if (v === unitCode(u)) { setFlag(u.k); lock('✅ ' + u.nm + ' 완료 확인!', true); return; }
+    if (u.k === 'moon') { CS = v; MOONMSG = ''; m.textContent = '아라호 기록을 확인하는 중…'; serverCheck().then(function () { if (MOONMSG === 'need') { CS = ''; lock('<b>아라호 콜사인이 달라요. 아라호에 들어갈 때 쓰는 콜사인을 넣어 주세요.</b>', true); } else lock(MOONMSG ? esc(MOONMSG) : '', true); }); return; }
+    m.innerHTML = '<b>완료 암호가 달라요. ' + esc(u.nm) + '에서 연습을 모두 마치면 화면 위에 암호가 나와요.</b>'; }; });
   document.getElementById('lt').onclick = function () { var b = document.getElementById('ltbox'); b.hidden = !b.hidden; if (!b.hidden) document.getElementById('lpin').focus(); };
   document.getElementById('ltgo').onclick = function () { var pin = document.getElementById('lpin').value.trim(); if (!pin) return; m.textContent = '확인 중…';
     post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; } setFlag('open'); enter(); }).catch(function () { m.innerHTML = '<b>서버에 연결하지 못했어요.</b>'; }); };
 }
 function enter() {
-  if (!TP && ME && UNITS.some(function (u) { return !unitDone(u); })) return lock();
+  if (!TP && ME && UNITS.some(function (u) { return !unitDone(u); })) { if (!PW) { ME = null; try { sessionStorage.removeItem('test_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
   app.innerHTML = ''; window.XPRAC.open();
   var x = document.getElementById('exmX'), pg = document.getElementById('exmPg');
   x.textContent = TP ? '← 선생님 화면' : '나가기';
