@@ -523,8 +523,13 @@ function xtBottle(){ /* 스펀지 위 페트병: (가) 가득·바로 (나) 가�
  var b='';
  function sponge(x){return '<rect x="'+x+'" y="170" width="130" height="26" fill="#efe6c8" stroke="#111" stroke-width="1.6"/>'+xt(x+65,188,'스펀지',{size:12});}
  function bottle(cx,fill,inv){var s='',top=40,bot=170;
-  if(!inv){ s+='<path d="M'+(cx-28)+','+bot+' V'+(top+44)+' Q'+(cx-28)+','+(top+22)+' '+(cx-10)+','+(top+14)+' V'+top+' H'+(cx+10)+' V'+(top+14)+' Q'+(cx+28)+','+(top+22)+' '+(cx+28)+','+(top+44)+' V'+bot+' Z" fill="#fff" stroke="#111" stroke-width="2"/>';
-   var wy=fill===1?top+46:top+100; s+='<rect x="'+(cx-27)+'" y="'+wy+'" width="54" height="'+(bot-wy-1)+'" fill="#cfe0ee"/>'+'<line x1="'+(cx-27)+'" y1="'+wy+'" x2="'+(cx+27)+'" y2="'+wy+'" stroke="#111" stroke-width="1"/>';
+  if(!inv){ var d='M'+(cx-28)+','+bot+' V'+(top+44)+' Q'+(cx-28)+','+(top+22)+' '+(cx-10)+','+(top+14)+' V'+top+' H'+(cx+10)+' V'+(top+14)+' Q'+(cx+28)+','+(top+22)+' '+(cx+28)+','+(top+44)+' V'+bot+' Z',cid='xbc'+cx;
+   /* 가득: 병목까지 물이 차 있게(병 모양으로 잘라 그림), 절반: 몸통 중간까지 */
+   var wy=fill===1?top+3:top+100;
+   s+='<defs><clipPath id="'+cid+'"><path d="'+d+'"/></clipPath></defs><path d="'+d+'" fill="#fff"/>';
+   s+='<rect x="'+(cx-30)+'" y="'+wy+'" width="60" height="'+(bot-wy)+'" fill="#cfe0ee" clip-path="url(#'+cid+')"/>';
+   if(fill!==1)s+='<line x1="'+(cx-27)+'" y1="'+wy+'" x2="'+(cx+27)+'" y2="'+wy+'" stroke="#111" stroke-width="1"/>';
+   s+='<path d="'+d+'" fill="none" stroke="#111" stroke-width="2"/>';
    s+='<rect x="'+(cx-11)+'" y="'+(top-10)+'" width="22" height="11" fill="#777" stroke="#111" stroke-width="1.2"/>'; }
   else { s+='<path d="M'+(cx-28)+','+top+' V'+(bot-54)+' Q'+(cx-28)+','+(bot-32)+' '+(cx-10)+','+(bot-24)+' V'+(bot-11)+' H'+(cx+10)+' V'+(bot-24)+' Q'+(cx+28)+','+(bot-32)+' '+(cx+28)+','+(bot-54)+' V'+top+' Z" fill="#cfe0ee" stroke="#111" stroke-width="2"/>';
    s+='<rect x="'+(cx-11)+'" y="'+(bot-11)+'" width="22" height="11" fill="#777" stroke="#111" stroke-width="1.2"/>'; }
