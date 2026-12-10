@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>정기시험 연습 현황 · 선생님 화면</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#f3f5f9;color:#16223a;line-height:1.5;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+header h1{font-size:20px;margin:0}
+header small{color:#62708a}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #c7cfdd;background:#fff;border-radius:9px;padding:7px 12px;font-size:14px;font-weight:600;color:#16223a}
+.btn.pri{background:#16223a;color:#fff;border-color:#16223a}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.tabs button{border:1px solid #c7cfdd;background:#fff;border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px;color:#33415c}
+.tabs button.on{background:#16223a;color:#fff;border-color:#16223a}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,60,.06)}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h2 small{font-weight:500;color:#62708a;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid #e6eaf1;white-space:nowrap}
+thead th{font-size:13px;color:#46546e;background:#f6f8fb;position:sticky;top:0;cursor:default}
+thead th.srt{cursor:pointer;text-decoration:underline dotted}
+td.nm,th.nm{text-align:left}
+td.nm b{font-size:15px}
+tr.zero td.nm{color:#b3261e}
+.pc{display:inline-block;min-width:74px;border-radius:8px;padding:4px 6px;font-weight:700;font-size:14px}
+.pc small{display:block;font-weight:500;font-size:11.5px;opacity:.85}
+.p0{background:#eef0f4;color:#8a94a8}
+.p1{background:#ffe3df;color:#a1281c}
+.p2{background:#fff0c9;color:#7a5200}
+.p3{background:#d9f2e2;color:#135c36}
+.p4{background:#2f9e63;color:#fff}
+.tot{display:flex;align-items:center;gap:8px;min-width:150px}
+.tot .bar{flex:1;height:10px;background:#e6eaf1;border-radius:999px;overflow:hidden}
+.tot .bar i{display:block;height:100%;background:#2f9e63}
+.tot span{font-weight:700;font-size:13px;width:38px;text-align:right}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:#46546e;margin:0 0 10px}
+.lg .pc{min-width:0;padding:1px 8px;font-size:12.5px}
+.err{background:#fff1f0;color:#a1281c;border-radius:10px;padding:9px 12px;margin:0 0 10px;font-size:14px}
+.note{color:#62708a;font-size:13px;margin:8px 0 0}
+.gate{max-width:420px;margin:60px auto;background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(20,30,60,.08)}
+.gate h1{font-size:20px;margin:0 0 6px}
+.gate p{margin:0 0 14px;color:#46546e;font-size:14px}
+.gate label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.gate input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid #c7cfdd;border-radius:10px}
+.gate .btn{width:100%;margin-top:16px;padding:11px}
+details{margin-top:8px;font-size:14px}
+summary{cursor:pointer;color:#33415c}
+ul.none{margin:6px 0 0;padding-left:18px;color:#46546e;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+(function(){
+'use strict';
+/* 네 연습실의 서버. 비밀번호는 저장소에 두지 않고, 선생님이 입력한 값을 이 탭(sessionStorage)에만 둔다. */
+var API={
+  gas:"https://script.google.com/macros/s/AKfycbxbvXQSs2h9tIhctngXsC4tdaWXCe8lGf3iz2iLqOJQBaazbtuyjCnONKZuI2IJFWVUMg/exec",
+  force:"https://script.google.com/macros/s/AKfycbxxP2vCoD8f3q7nGbX8aga4kYP9_cX6r6vQum7YWVfRGcWcLO96vmxmXX0YEg1c7-g/exec",
+  moon:"https://script.google.com/macros/s/AKfycbxNm28yoKc0w33ZKzgVZspQVUxzagBU1oewJEIJef4qILhxR93avtzHD3llbvumzJlaBA/exec"
+};
+var APPS=[
+ {k:"force",nm:"힘 탐정",unit:"힘의 작용",src:"force",url:"https://syjh0412.github.io/question/",
+  q:"f11 f12 f13 f21 f22 f23 f31 f32 f33 f41 f42 f43 f51 f52 f53 f61 f62 f63 f71 f72 f73".split(" "),n:["n1","n2","n3"]},
+ {k:"gas",nm:"통통 입자 여행",unit:"기체의 성질",src:"gas",url:"https://syjh0412.github.io/gas-trip/#teacher",
+  q:"g12 g13 g21 g23 g31 g33 g41 g42 g51 g52 g61 g63 g71 g73".split(" "),n:["n1","n2"]},
+ {k:"moon",nm:"아라호 2",unit:"지구와 달",src:"moon",url:"https://syjh0412.github.io/araho-earthmoon/",
+  q:"x11 x1 x2 x3 x12 x13 x5 x14 x15 x7 x18 x17 x9b".split(" "),n:["n4","n2"]},
+ {k:"final",nm:"정기시험 연습실",unit:"세 단원 종합",src:"gas",url:"../",
+  q:"t01 t02 t03 t04 t05 t06 t07 t08 t09 t10 t11 t12 t13b t14 t15 t16 t17 t18 t19 t20 t21 t22".split(" "),n:["e1","e2"]}
+];
+var SRC={gas:"통통 입자 여행·정기시험 연습실",force:"힘 탐정",moon:"아라호 2"};
+var app=document.getElementById("app");
+var PIN={},ROSTER=null,CLS=[],TAB="all",DATA={},ERR={},SORT="num",TIMER=null,STAMP="";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+try{PIN=JSON.parse(sessionStorage.getItem("hub_tpin")||"{}")||{};}catch(e){PIN={};}
+function keep(){try{sessionStorage.setItem("hub_tpin",JSON.stringify(PIN));}catch(e){}}
+
+/* 전송 */
+function post(o){return fetch(API.gas,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json();});}
+var seq=0;
+function jsonp(api,params){return new Promise(function(done,fail){
+  var cb="hcb_"+(++seq)+"_"+Date.now(),s,q=["callback="+cb];
+  var timer=setTimeout(function(){clean();fail("시간 초과");},30000);
+  function clean(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;}if(s&&s.parentNode)s.parentNode.removeChild(s);}
+  window[cb]=function(res){clean();if(res&&res.ok)done(res);else fail((res&&res.error)||"오류");};
+  for(var k in params){if(params[k]!=null)q.push(encodeURIComponent(k)+"="+encodeURIComponent(params[k]));}
+  s=document.createElement("script");s.src=api+"?"+q.join("&");s.onerror=function(){clean();fail("연결 실패");};document.head.appendChild(s);});}
+function obj(v){if(v&&typeof v==="object")return v;try{return JSON.parse(v||"{}")||{};}catch(e){return {};}}
+
+/* 한 반의 자료를 세 서버에서 받아 학생별로 합친다: DATA[cls][num]={name,force:{},gas:{},moon:{},final:{}} */
+function loadClass(c){
+  var M={},E={};
+  function slot(num,name){num=String(num);if(!M[num])M[num]={num:num,name:name||""};else if(name&&(!M[num].name||/\*/.test(M[num].name)))M[num].name=name;return M[num];} /* 입장용 명단은 이름 가운데가 가려져 있어, 기록에 있는 온전한 이름으로 바꾼다 */
+  ((ROSTER||{})[c]||[]).forEach(function(s){if(s&&typeof s==="object")slot(s.num,s.name);});
+  var a=post({action:"rows",pin:PIN.gas,cls:c}).then(function(r){if(r.error)throw r.error;
+    (r.rows||[]).forEach(function(x){if(x.key==="exam")slot(x.num,x.name).gas=obj(x.val);else if(x.key==="final")slot(x.num,x.name).final=obj(x.val);});
+  }).catch(function(e){E.gas=String(e&&e.message||e);});
+  var b=jsonp(API.force,{action:"examList",pin:PIN.force,cls:c}).then(function(r){
+    (r.items||[]).forEach(function(x){if(x.cls!=null&&String(x.cls)!==String(c))return;slot(x.num,x.name).force=obj(x.json);}); /* 같은 학생이 여러 줄이면 마지막 줄이 남는다 */
+  }).catch(function(e){E.force=String(e);});
+  var d=jsonp(API.moon,{s:2,action:"roster",pin:PIN.moon,cls:c}).then(function(r){
+    (r.rows||[]).forEach(function(x){if(String(x.cls)!==String(c))return;var st=obj(x.state);slot(x.num,x.name).moon={exam:st.exam||{},essay:st.essay||{},xfull:st.xfull||{}};});
+  }).catch(function(e){E.moon=String(e);});
+  return Promise.all([a,b,d]).then(function(){DATA[c]=M;ERR[c]=E;});
+}
+function stat(s,A){var d=s[A.k];if(!d)return{done:0,first:0,es:0,best:null,any:false};
+  var ex=d.exam||{},es=d.essay||{},xf=d.xfull||{},done=0,first=0;
+  A.q.forEach(function(id){var v=ex[id];if(!v)return;if(v.ok||v.gv){done++;if(v.ok&&v.t===1&&!v.gv)first++;}});
+  var e=A.n.filter(function(id){return es[id]&&es[id].ok;}).length;
+  return{done:done,first:first,es:e,best:xf.n?xf.best:null,any:done>0||e>0||!!xf.n||Object.keys(ex).length>0};}
+function lvl(p){return p<=0?0:p<0.34?1:p<0.67?2:p<1?3:4;}
+function students(c){var M=DATA[c]||{};return Object.keys(M).map(function(k){return M[k];}).filter(function(s){return /^\d+$/.test(s.num)&&s.num!=="0";})
+  .map(function(s){var st={},dn=0,tt=0;APPS.forEach(function(A){st[A.k]=stat(s,A);dn+=st[A.k].done;tt+=A.q.length;});return{s:s,st:st,p:dn/tt};});}
+
+/* 화면 */
+function gate(msg,need){
+  var one=!need;
+  app.innerHTML='<div class="gate"><h1>📊 정기시험 연습 현황</h1><p>선생님 화면이에요. 각 앱의 선생님 비밀번호를 넣어 주세요. 비밀번호는 이 탭에만 잠깐 보관해요.</p>'+(msg?'<div class="err">'+esc(msg)+'</div>':'')+
+   '<form id="gf">'+(one?'<label>선생님 비밀번호 <small style="font-weight:500;color:#62708a">— 세 앱이 같으면 한 번만</small></label><input name="all" type="password" autocomplete="off">'+
+     '<details><summary>앱마다 비밀번호가 다르면</summary>':'')+
+   ['gas','force','moon'].map(function(k){return '<label>'+esc(SRC[k])+'</label><input name="'+k+'" type="password" autocomplete="off" value="'+(need&&need.indexOf(k)<0?esc(PIN[k]||''):'')+'">';}).join('')+
+   (one?'</details>':'')+'<button class="btn pri">현황 보기</button></form><p class="note"><a href="./">← 학생용 모음 화면</a></p></div>';
+  document.getElementById("gf").onsubmit=function(e){e.preventDefault();var f=e.target;
+    ['gas','force','moon'].forEach(function(k){var v=(f[k]&&f[k].value.trim())||(f.all&&f.all.value.trim())||"";PIN[k]=v;});keep();start();};
+}
+function start(){
+  if(!PIN.gas&&!PIN.force&&!PIN.moon)return gate();
+  app.innerHTML='<p style="padding:30px;text-align:center;color:#62708a">불러오는 중…</p>';
+  fetch(API.gas+"?roster=1").then(function(r){return r.json();}).then(function(r){ROSTER=(r&&r.roster)||{};}).catch(function(){ROSTER={};}).then(function(){
+    CLS=Object.keys(ROSTER).filter(function(c){return /^\d+$/.test(c)&&c!=="0";}).sort(function(a,b){return a-b;});
+    if(!CLS.length)CLS=["1","2","3","4","5"];
+    refresh(true);clearInterval(TIMER);TIMER=setInterval(function(){refresh(false);},60000);});
+}
+function refresh(first){
+  Promise.all(CLS.map(loadClass)).then(function(){
+    var bad={};CLS.forEach(function(c){Object.keys(ERR[c]||{}).forEach(function(k){bad[k]=ERR[c][k];});});
+    var wrong=Object.keys(bad).filter(function(k){return /비밀번호|pin|PIN|코드|권한/.test(bad[k]);});
+    if(first&&wrong.length===3){PIN={};keep();clearInterval(TIMER);return gate("비밀번호가 맞지 않아요.");}
+    if(first&&wrong.length){clearInterval(TIMER);return gate(wrong.map(function(k){return SRC[k];}).join(", ")+"의 비밀번호가 달라요. 그 칸만 다시 넣어 주세요.",wrong);}
+    var d=new Date();STAMP=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);draw();});
+}
+function cell(st,A){var p=st.done/A.q.length,x=[];
+  if(st.done)x.push("처음에 맞힘 "+st.first);if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 "+st.best+"점");
+  return '<span class="pc p'+lvl(p)+'" title="'+esc(A.nm+": 푼 문항 "+st.done+"/"+A.q.length+(x.length?" · "+x.join(" · "):""))+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(x.length?'<small>'+esc(x.slice(1).join(" · ")||x[0])+'</small>':'')+'</span>';}
+function tot(p){return '<div class="tot"><div class="bar"><i style="width:'+Math.round(p*100)+'%"></i></div><span>'+Math.round(p*100)+'%</span></div>';}
+function legend(){return '<p class="lg"><span class="pc p0">– 시작 전</span><span class="pc p1">조금</span><span class="pc p2">절반쯤</span><span class="pc p3">거의</span><span class="pc p4">다 풂</span> 칸의 숫자는 <b>푼 문항 / 전체 문항</b>(맞혔거나 해설을 보고 넘어간 문항)</p>';}
+function errBox(c){var E={};(c?[c]:CLS).forEach(function(x){Object.keys(ERR[x]||{}).forEach(function(k){E[k]=ERR[x][k];});});
+  var ks=Object.keys(E);return ks.length?'<div class="err">불러오지 못한 곳: '+ks.map(function(k){return esc(SRC[k])+" ("+esc(E[k])+")";}).join(", ")+' — 그 칸은 비어 보일 수 있어요.</div>':'';}
+function draw(){
+  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><button class="btn" id="re">새로 고침</button><a class="btn" href="./" style="text-decoration:none">학생용 화면</a><button class="btn" id="out">잠그기</button></header>';
+  h+='<div class="tabs" id="tabs"><button data-c="all" class="'+(TAB==="all"?"on":"")+'">전체 반</button>'+CLS.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(TAB===c?"on":"")+'">'+esc(c)+'반</button>';}).join("")+'</div>';
+  h+=TAB==="all"?allHTML():clsHTML(TAB);
+  app.innerHTML=h;
+  document.getElementById("tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;TAB=b.dataset.c;draw();};
+  document.getElementById("re").onclick=function(){refresh(false);};
+  document.getElementById("out").onclick=function(){PIN={};keep();clearInterval(TIMER);gate();};
+  [].forEach.call(app.querySelectorAll("th.srt"),function(t){t.onclick=function(){SORT=t.dataset.s;draw();};});
+  [].forEach.call(app.querySelectorAll("[data-go]"),function(t){t.onclick=function(){TAB=t.dataset.go;draw();};});
+}
+function allHTML(){
+  var h=errBox()+'<div class="card"><h2>학급별 진행 <small>반 이름을 누르면 학생별로 볼 수 있어요</small></h2>'+legend()+'<div class="scroll"><table><thead><tr><th class="nm">반</th><th>학생 수</th>'+
+    APPS.map(function(A){return '<th>'+esc(A.unit)+'<br><span style="font-weight:500">'+esc(A.nm)+'</span></th>';}).join("")+'<th>전체 진행</th><th>아직 시작 안 함</th></tr></thead><tbody>';
+  CLS.forEach(function(c){var L=students(c),n=L.length||1;
+    h+='<tr><td class="nm"><button class="btn" data-go="'+esc(c)+'">'+esc(c)+'반 ›</button></td><td>'+L.length+'명</td>';
+    APPS.forEach(function(A){var sum=0,st=0,fin=0;L.forEach(function(r){sum+=r.st[A.k].done;if(r.st[A.k].done)st++;if(r.st[A.k].done>=A.q.length)fin++;});var p=sum/(n*A.q.length);
+      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'%">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small></span></td>';});
+    var P=L.reduce(function(a,r){return a+r.p;},0)/n,z=L.filter(function(r){return r.p===0;}).length;
+    h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td></tr>';});
+  return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';
+}
+function clsHTML(c){
+  var L=students(c);
+  if(SORT==="num")L.sort(function(a,b){return a.s.num-b.s.num;});else if(SORT==="tot")L.sort(function(a,b){return a.p-b.p||a.s.num-b.s.num;});
+  else L.sort(function(a,b){return a.st[SORT].done-b.st[SORT].done||a.s.num-b.s.num;});
+  var h=errBox(c)+'<div class="card"><h2>'+esc(c)+'반 학생별 진행 <small>'+L.length+'명 · 제목을 누르면 적게 푼 순서로 정렬</small></h2>'+legend()+'<div class="scroll"><table><thead><tr><th class="nm srt" data-s="num">번호 · 이름'+(SORT==="num"?" ▲":"")+'</th>'+
+    APPS.map(function(A){return '<th class="srt" data-s="'+A.k+'">'+esc(A.unit)+(SORT===A.k?" ▲":"")+'<br><span style="font-weight:500">'+esc(A.nm)+'</span></th>';}).join("")+'<th class="srt" data-s="tot">전체 진행'+(SORT==="tot"?" ▲":"")+'</th></tr></thead><tbody>';
+  L.forEach(function(r){h+='<tr class="'+(r.p===0?"zero":"")+'"><td class="nm"><b>'+esc(r.s.num)+'번 '+esc(r.s.name||"")+'</b></td>'+APPS.map(function(A){return '<td>'+cell(r.st[A.k],A)+'</td>';}).join("")+'<td>'+tot(r.p)+'</td></tr>';});
+  if(!L.length)h+='<tr><td colspan="6">명단이 없어요.</td></tr>';
+  h+='</tbody></table></div>';
+  var z=L.filter(function(r){return r.p===0;});
+  if(z.length)h+='<details open><summary><b>아직 아무것도 안 푼 학생 '+z.length+'명</b></summary><ul class="none"><li>'+z.map(function(r){return esc(r.s.num)+"번 "+esc(r.s.name||"");}).join(", ")+'</li></ul></details>';
+  h+='<p class="note">문항별 정답률과 학생의 답은 각 앱의 선생님 화면에서 볼 수 있어요: '+APPS.map(function(A){return '<a href="'+A.url+'" target="_blank" rel="noopener">'+esc(A.nm)+'</a>';}).join(" · ")+'</p></div>';
+  return h;
+}
+start();
+})();
+</script>
+</body>
+</html>

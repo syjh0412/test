@@ -81,21 +81,21 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     </section>
     <section class="card" style="--c:#b45309" data-k="final">
       <div class="top"><span class="ic" aria-hidden="true">📝</span><div><div class="unit">세 단원 종합</div><h3>정기시험 연습실</h3></div></div>
-      <p>세 단원을 섞은 선택형 22문항과 논술형 2문항, 100점 만점이에요. 문항마다 해설이 있어요.</p>
-      <div class="how">단원별 연습을 한 뒤에 마지막으로 풀어요.</div>
+      <p>세 단원의 알짜만 모은 24문항(선택형 22 + 논술형 2), 100점 만점이에요. 문항마다 해설이 있어요.</p>
+      <div class="how">🔒 앞의 <b>세 연습을 모두 마친 사람</b>만 열려요.</div>
       <div class="row"><a class="go" href="../">들어가기</a><label class="ck"><input type="checkbox"> 다 했어요</label></div>
     </section>
   </div>
 
   <h2>② 이렇게 공부해요</h2>
   <ol class="steps">
-    <li><b>1.</b> 단원별 연습을 하나씩 풀어요. 틀리면 해설을 읽고 다시 풀어요.</li>
-    <li><b>2.</b> 정기시험 연습실에서 세 단원을 한 번에 풀어요.</li>
+    <li><b>1.</b> 단원별 연습을 하나씩 풀어요. 선택형을 모두 맞히면 🎉 팡파레가 울려요.</li>
+    <li><b>2.</b> 세 단원을 모두 마치면 정기시험 연습실이 열려요. 알짜 24문항을 풀어요.</li>
     <li><b>3.</b> 나눠 준 종이(B4) 문제를 시간을 재고 풀어요.</li>
     <li><b>4.</b> 틀린 문제는 “왜 틀렸는지”를 한 줄로 적어요. 그게 제일 큰 공부예요.</li>
   </ol>
 
-  <p class="foot">수업 때 쓰던 반·번호·이름(암호)으로 들어가요. ‘다 했어요’ 표시는 이 기기에만 남아요.</p>
+  <p class="foot">수업 때 쓰던 반·번호·이름(암호)으로 들어가요. ‘다 했어요’ 표시는 이 기기에만 남아요. · <a href="teacher.html" style="color:#8496b4">선생님 화면</a></p>
 </div>
 <script>
 (function(){
@@ -125,7 +125,10 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     document.getElementById("ptxt").textContent=n+" / "+cards.length+" 완료"+(n===cards.length?" 🎉 정말 수고했어!":"");
     document.getElementById("pbar").style.width=(n/cards.length*100)+"%";}
   cards.forEach(function(c){c.querySelector("input").onchange=function(e){D[c.dataset.k]=e.target.checked?1:0;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(x){}paint();
-    if(e.target.checked){i=(i+1)%C.length;show();}};});
+    if(e.target.checked){i=(i+1)%C.length;show();pop();}};});
+  function pop(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),t0=ac.currentTime+0.03;
+    [[659.25,0],[783.99,.12],[1046.5,.24]].forEach(function(n){var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[0];g.gain.setValueAtTime(0.0001,t0+n[1]);g.gain.exponentialRampToValueAtTime(0.14,t0+n[1]+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+0.3);o.connect(g);g.connect(ac.destination);o.start(t0+n[1]);o.stop(t0+n[1]+0.35);});
+    setTimeout(function(){try{ac.close();}catch(e){}},1200);}catch(e){}}
   paint();
 })();
 </script>

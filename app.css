@@ -44,3 +44,4 @@ noscript{display:block;padding:24px;}
 .strip{display:inline-flex;gap:2px;} .strip i,.legend i{display:inline-block;width:19px;height:19px;border-radius:4px;font-style:normal;font-size:11px;line-height:19px;text-align:center;font-weight:700;}
 .legend i{vertical-align:-4px;margin:0 3px 0 10px;} .legend i:first-child{margin-left:0;}
 .c0{background:#e9ebf3;} .c1{background:#2f9e63;} .c2{background:#b7e4c7;color:#135c36;} .c3{background:#ffd166;color:#6b4a00;} .c4{background:#fff;border:2px solid #d9534f;color:#b3261e;line-height:15px !important;}
+[hidden]{display:none!important}
