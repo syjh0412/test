@@ -17,6 +17,7 @@ function flush() { if (sending || !pend || !ME) return; var body = pend; pend = 
 window.GTX = {
   me: function () { return TP ? null : ME; },
   isTP: function () { return TP; }, isG: function () { return false; },
+  getX: function () { return TP ? null : SFINAL; }, /* 서버에 남은 연습실 기록(다른 기기에서 푼 것) — 엔진이 이 기기 기록과 문항별로 합친다 */
   sync: function (key, val) { if (TP || !ME) return; pend = { cls: ME.cls, num: ME.num, name: ME.name, key: KIND, val: val }; flush(); }
 };
 
@@ -47,7 +48,7 @@ function gate(msg) {
     btn.disabled = true; btn.textContent = '확인 중…';
     post({ action: 'login', cls: c, num: n, name: e ? e.name : '', code: code }).then(function (r) {
       if (r.error) { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>' + (/lock|Exception/i.test(String(r.error)) ? '서버가 잠시 바빠요. 3~5초 뒤에 다시 눌러 주세요.' : esc(r.error)) + '</b>'; return; }
-      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; PW = code; CS = ''; MOONMSG = ''; try { localStorage.setItem('test_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('test_in', JSON.stringify(ME)); } catch (x) { }
+      ME = { cls: c, num: n, name: r.name || '' }; GASX = (r.state && r.state.xm) || null; SFINAL = r.final || null; PW = code; try { sessionStorage.setItem('test_pw', code); } catch (x) { } CS = ''; MOONMSG = ''; try { localStorage.setItem('test_me', JSON.stringify({ cls: c, num: n })); sessionStorage.setItem('test_in', JSON.stringify(ME)); } catch (x) { }
       enter();
     }).catch(function () { btn.disabled = false; btn.textContent = '연습실 입장'; m.innerHTML = '<b>서버에 연결하지 못했어요. 잠시 뒤 다시 눌러 주세요.</b>'; });
   };
@@ -95,7 +96,7 @@ var UNITS = [
   { k: 'moon', unit: '지구와 달', nm: '아라호 관제센터 시즌 2', btn: '📝 시험 연습', url: 'https://syjh0412.github.io/araho-earthmoon/', salt: 4217, ls: function (c, n) { return 'araho_s2_' + c + '_' + n; },
     q: 'x11 x1 x2 x3 x12 x13 x5 x14 x15 x7 x18 x17 x9b'.split(' ') }
 ];
-var GASX = null;
+var GASX = null, SFINAL = null;
 function lsj(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
 function fkey(k) { return k + '|' + Number(ME.cls) + '|' + Number(ME.num); }
 function setFlag(k) { var o = lsj('g1_done') || {}; o[fkey(k)] = 1; try { localStorage.setItem('g1_done', JSON.stringify(o)); } catch (e) { } }
@@ -179,5 +180,19 @@ function load(showWait) {
 
 /* ── 시작 ── */
 var saved = null; try { saved = JSON.parse(sessionStorage.getItem('test_in') || 'null'); } catch (e) { }
-if (tpin()) { if (/stat/.test(location.hash)) teacher(); else preview(); } else if (saved && saved.cls) { ME = saved; enter(); } else gate();
+try { PW = sessionStorage.getItem('test_pw') || ''; } catch (e) { }
+/* 새로고침해도 다른 기기에서 한 기록이 보이게: 이 탭에서 입장했던 학생이면 서버 기록을 다시 받아 합친다 */
+function silentSync() {
+  if (TP || !ME || !PW) return Promise.resolve();
+  var who = ME.cls + '-' + ME.num;
+  return post({ action: 'login', cls: ME.cls, num: ME.num, name: ME.name || '', code: PW }).then(function (r) {
+    if (!r || r.error || !ME || ME.cls + '-' + ME.num !== who) return;
+    GASX = (r.state && r.state.xm) || GASX; SFINAL = r.final || SFINAL;
+    try { window.dispatchEvent(new Event('xprac:sync')); } catch (e) { }
+  }).catch(function () { });
+}
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') silentSync(); });
+if (tpin()) { if (/stat/.test(location.hash)) teacher(); else preview(); }
+else if (saved && saved.cls) { ME = saved; if (PW) { app.innerHTML = '<main class="gate"><h1>🔄 기록을 불러오고 있어요</h1><p class="sub">다른 기기에서 푼 것까지 함께 가져와요…</p></main>'; silentSync().then(enter); } else enter(); }
+else gate();
 })();
