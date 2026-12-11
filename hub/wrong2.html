@@ -38,7 +38,12 @@ h1{margin:0;font-size:20px;letter-spacing:-.3px}
 .tag{font-size:10.8px;border-radius:999px;padding:0 6px;font-weight:700}
 .tag.miss{background:#fff1d6;color:#8a4b00}.tag.pick{background:#fde2e1;color:#a1281c}
 .blank{display:none;gap:6px;align-items:center;font-size:12.5px;margin-top:3px}
-.blank span{display:inline-block;width:22px;height:22px;border:1.6px solid #9aa4b5;border-radius:50%;text-align:center;line-height:19px;font-weight:800;color:#9aa4b5}
+.blank button{display:inline-block;width:22px;height:22px;padding:0;border:1.6px solid #9aa4b5;border-radius:50%;background:#fff;text-align:center;line-height:18px;font:inherit;font-weight:800;color:#9aa4b5;cursor:pointer}
+.blank button.good{background:#0f766e;border-color:#0f766e;color:#fff}.blank button.bad{background:#b42318;border-color:#b42318;color:#fff}
+.score{display:none;margin:0 0 7px;padding:8px 11px;border-radius:10px;background:#eef2ff;font-size:14px;font-weight:700;color:#312e81}
+@media screen{body.act .score{display:block}body.act .akey{display:none}body.act .it.rev .ans{display:flex}body.act .it.rev{background:#fbfdff}
+ body.act .blank button{width:34px;height:34px;line-height:30px;font-size:16px}}
+body.app .bar a{display:none}
 .blank em{font-style:normal;color:var(--mut);font-size:11.3px;flex:1;border-bottom:1px dashed #b8c0cc;height:16px}
 .f{--c:var(--f)}.g{--c:var(--g)}.m{--c:var(--m)}
 .foot{margin-top:6px;text-align:center;color:var(--mut);font-size:11px}
@@ -56,7 +61,7 @@ body.act .akey{display:block}
 </style>
 </head>
 <body>
-<div class="bar"><button id="b1" class="on" type="button">📋 정리판(정답·까닭)</button><button id="b2" type="button">✏️ 활동지판(빈칸 + 뒤쪽 정답)</button><button onclick="print()" type="button">🖨️ 인쇄 · PDF</button><a href="./">← 모음 화면</a></div>
+<div class="bar"><button id="b1" class="on" type="button">📋 정리판(정답·까닭)</button><button id="b2" type="button">✏️ 풀어 보기(활동지)</button><button onclick="print()" type="button">🖨️ 인쇄 · PDF</button><a href="./">← 모음 화면</a></div>
 <main class="page" id="pg"></main>
 <main class="page akey" id="ak"></main>
 <script>
@@ -67,13 +72,13 @@ var clsTxt=D.cls.map(function(c){return c[0]+"반";}).join("·");
 var nO=D.nO,T=D.top.length;
 var h='<h1>📝 정기시험 연습실 2 — 우리 학년이 많이 틀린 문장 TOP '+T+'</h1>'+
  '<p class="sub">'+clsTxt+' '+N+'명이 실전에서 <b>처음 낸 답</b> 기준 · 퍼센트 = 그 문장을 잘못 판단한 학생 비율 · '+esc(D.date)+'</p>'+
- '<div class="key"><div class="box find"><h2>🔍 무엇을 많이 틀렸을까?</h2>TOP '+T+' 중 <b class="big">'+nO+'개</b>가 <b>옳은 문장(○)인데 고르지 않은 것</b>이에요.<br>몰라서라기보다 <b>“정답은 2개쯤이겠지” 하고 멈춘</b> 경우가 많았어요. 특히 힘의 작용(질량·무게, 알짜힘, 힘의 평형)과 지구와 달(관측)에서 많이 놓쳤어요.</div>'+
+ '<div class="score" id="sc">✏️ 문장마다 ○/✕를 눌러 보세요. 누르면 바로 정답과 까닭이 나와요.</div><div class="key"><div class="box find"><h2>🔍 무엇을 많이 틀렸을까?</h2>TOP '+T+' 중 <b class="big">'+nO+'개</b>가 <b>옳은 문장(○)인데 고르지 않은 것</b>이에요.<br>몰라서라기보다 <b>“정답은 2개쯤이겠지” 하고 멈춘</b> 경우가 많았어요. 특히 힘의 작용(질량·무게, 알짜힘, 힘의 평형)과 지구와 달(관측)에서 많이 놓쳤어요.</div>'+
  '<div class="box how"><h2>✏️ ‘모두 고르기’ 이렇게 풀기</h2><ol><li>①~⑤를 <b>한 문장씩 따로</b> ○/✕ — 앞 문장 답에 끌려가지 않기</li><li>정답 개수를 <b>미리 정하지 않기</b> (1개일 수도, 3개일 수도)</li><li>‘같다/크다/일정’ 같은 말과 <b>조건(무엇이 일정한가)</b>에 밑줄</li></ol></div></div>'+
  '<div class="list">'+D.top.map(function(x,k){var c=UC[x.unit]||"f";
   return '<div class="it '+c+'"><div class="hd"><span class="rk">'+(k+1)+'</span><span class="u">'+esc(x.unit)+'</span> · '+x.no+'번 '+esc(x.topic)+'<span class="pc">'+x.p+'%</span></div>'+
    '<div class="ctx">상황: '+esc(x.ctx)+'</div><div class="s">'+'①②③④⑤'.charAt(x.i)+' '+esc(x.s)+'</div>'+
    '<div class="ans"><span class="chip '+(x.ok?'o':'x')+'">'+(x.ok?'○':'✕')+'</span><span class="why">'+esc(x.w)+' <span class="tag '+(x.ok?'miss':'pick')+'">'+(x.ok?'옳은데 '+x.miss+'명이 놓침':'틀렸는데 '+x.pick+'명이 고름')+'</span></span></div>'+
-   '<div class="blank"><span>○</span><span>✕</span><em>까닭:</em></div></div>';}).join('')+'</div>'+
+   '<div class="blank" data-k="'+k+'"><button type="button" data-v="1">○</button><button type="button" data-v="0">✕</button><em>까닭:</em></div></div>';}).join('')+'</div>'+
  '<p class="foot">고천중학교 1학년 과학 · 틀린 문장이 바로 시험 전에 채울 빈칸이에요. 하나씩 내 것으로! 💪</p>';
 document.getElementById("pg").innerHTML=h;
 document.getElementById("ak").innerHTML='<h1>✅ 정답과 까닭 (활동지판 뒤쪽)</h1><p class="sub">'+clsTxt+' '+N+'명 기준 · 오른쪽 퍼센트 = 잘못 판단한 학생 비율</p><table><thead><tr><th>#</th><th>문장</th><th>답</th><th>까닭</th><th>%</th></tr></thead><tbody>'+
@@ -81,6 +86,14 @@ document.getElementById("ak").innerHTML='<h1>✅ 정답과 까닭 (활동지판 
 function mode(a){document.body.classList.toggle("act",a);document.getElementById("b1").classList.toggle("on",!a);document.getElementById("b2").classList.toggle("on",a);try{history.replaceState(null,"",a?"#act":"#");}catch(e){}}
 document.getElementById("b1").onclick=function(){mode(false);};document.getElementById("b2").onclick=function(){mode(true);};
 mode(/act/.test(location.hash));
+if(/app=1/.test(location.search))document.body.classList.add("app");
+var RES={};
+document.getElementById("pg").addEventListener("click",function(e){var b=e.target.closest(".blank button");if(!b||!document.body.classList.contains("act"))return;
+  var bl=b.parentNode,k=+bl.dataset.k;if(RES[k]!=null)return;var x=D.top[k],v=b.dataset.v==="1",good=v===!!x.ok;RES[k]=good;
+  b.classList.add(good?"good":"bad");bl.closest(".it").classList.add("rev");
+  var n=Object.keys(RES).length,m=Object.keys(RES).filter(function(z){return RES[z];}).length;
+  document.getElementById("sc").innerHTML=n<T?'판단 <b>'+n+'</b> / '+T+' · 맞힘 <b>'+m+'</b>':'🎉 다 했어요! <b>'+T+'문장 중 '+m+'개</b> 맞혔어요. 학년 친구들이 많이 틀린 문장이니, 틀린 것은 까닭을 꼭 읽어 봐요. <button type="button" id="again" style="margin-left:6px;border:0;border-radius:999px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer">다시 하기</button>';
+  var ag=document.getElementById("again");if(ag)ag.onclick=function(){RES={};[].forEach.call(document.querySelectorAll(".it.rev"),function(i){i.classList.remove("rev");});[].forEach.call(document.querySelectorAll(".blank button"),function(z){z.classList.remove("good","bad");});document.getElementById("sc").innerHTML="✏️ 문장마다 ○/✕를 눌러 보세요. 누르면 바로 정답과 까닭이 나와요.";};});
 </script>
 </body>
 </html>
