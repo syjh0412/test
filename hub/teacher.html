@@ -59,10 +59,14 @@ ul.none{margin:6px 0 0;padding-left:18px;color:#46546e;font-size:14px}
 .dt{display:block;margin:6px auto 0;padding:4px 9px;border:1.5px solid #1f3a5f;border-radius:999px;background:#fff;color:#1f3a5f;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .gt{display:block;margin:6px auto 0;padding:4px 10px;border:0;border-radius:999px;background:#e5e7eb;color:#374151;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}.gt.on{background:#0f766e;color:#fff}
 .dt:hover{background:#1f3a5f;color:#fff}
+td.adv,th.adv{text-align:left;min-width:240px;max-width:360px;font-size:12.5px;white-space:normal;word-break:keep-all}
+td.adv summary{cursor:pointer;color:#1f3a5f;font-weight:700;line-height:1.4}
+td.adv .advd{margin-top:5px;font-size:12.5px;line-height:1.5;font-weight:400;color:#1f2937}td.adv .advd ol{margin:4px 0 0;padding-left:0;list-style:none}td.adv .advd li{margin:3px 0}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="advice.js?v=1211a"></script>
 <script>
 (function(){
 'use strict';
@@ -211,13 +215,15 @@ function allHTML(){
     h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td></tr>';});
   return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';
 }
+function advCell(s){if(!window.HubAdvice)return "";var AD=window.HubAdvice.make(s);
+  return '<details><summary>'+esc(AD.short)+'</summary><div class="advd"><b>'+AD.head+'</b><ol>'+AD.lines.map(function(l){return '<li>'+l.ic+' '+l.t+'</li>';}).join("")+'</ol></div></details>';}
 function clsHTML(c){
   var L=students(c);
   if(SORT==="num")L.sort(function(a,b){return a.s.num-b.s.num;});else if(SORT==="tot")L.sort(function(a,b){return a.p-b.p||a.s.num-b.s.num;});
   else L.sort(function(a,b){return a.st[SORT].done-b.st[SORT].done||a.s.num-b.s.num;});
   var h=errBox(c)+'<div class="card"><h2>'+esc(c)+'반 학생별 진행 <small>'+L.length+'명 · 제목을 누르면 적게 푼 순서로 정렬</small></h2>'+legend()+'<div class="scroll"><table><thead><tr><th class="nm srt" data-s="num">번호 · 이름'+(SORT==="num"?" ▲":"")+'</th>'+
-    APPS.map(function(A){return '<th class="srt" data-s="'+A.k+'">'+esc(A.unit)+(SORT===A.k?" ▲":"")+'<br><span style="font-weight:500">'+esc(A.nm)+'</span>'+gateBtn(A,c)+dtBtn(A,c)+'</th>';}).join("")+'<th class="srt" data-s="tot">전체 진행'+(SORT==="tot"?" ▲":"")+'</th></tr></thead><tbody>';
-  L.forEach(function(r){h+='<tr class="'+(r.p===0?"zero":"")+'"><td class="nm"><b>'+esc(r.s.num)+'번 '+esc(r.s.name||"")+'</b></td>'+APPS.map(function(A){return '<td>'+cell(r.st[A.k],A)+'</td>';}).join("")+'<td>'+tot(r.p)+'</td></tr>';});
+    APPS.map(function(A){return '<th class="srt" data-s="'+A.k+'">'+esc(A.unit)+(SORT===A.k?" ▲":"")+'<br><span style="font-weight:500">'+esc(A.nm)+'</span>'+gateBtn(A,c)+dtBtn(A,c)+'</th>';}).join("")+'<th class="srt" data-s="tot">전체 진행'+(SORT==="tot"?" ▲":"")+'</th><th class="adv">🧭 처방 <span style="font-weight:500">(누르면 자세히)</span></th></tr></thead><tbody>';
+  L.forEach(function(r){h+='<tr class="'+(r.p===0?"zero":"")+'"><td class="nm"><b>'+esc(r.s.num)+'번 '+esc(r.s.name||"")+'</b></td>'+APPS.map(function(A){return '<td>'+cell(r.st[A.k],A)+'</td>';}).join("")+'<td>'+tot(r.p)+'</td><td class="adv">'+advCell(r.s)+'</td></tr>';});
   if(!L.length)h+='<tr><td colspan="6">명단이 없어요.</td></tr>';
   h+='</tbody></table></div>';
   var z=L.filter(function(r){return r.p===0;});

@@ -77,6 +77,10 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
 .sh .em{font-size:26px;line-height:1}.sh b{font-size:17px;word-break:keep-all}.sh small{font-size:13px;color:#6b5a1f;word-break:keep-all}
 .sh.lock{background:#1a2947;border-color:#33466b;color:#c9d4e8;cursor:not-allowed}.sh.lock small{color:#8496b4}
 @media (max-width:640px){.sheets{grid-template-columns:1fr}}
+.adv{margin-top:12px;border:2px solid #4f46e5;border-radius:14px;padding:12px 14px;background:#f5f6ff}
+.adv h3{margin:0 0 4px;font-size:17px;color:#312e81}.adv .ah{margin:0 0 8px;font-weight:700;font-size:15px;color:#1e1b4b}
+.adv ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}.adv li{display:flex;gap:9px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;font-size:14.5px;line-height:1.5;word-break:keep-all}
+.adv .ai{font-size:20px;line-height:1.2;flex:none}
 </style>
 </head>
 <body>
@@ -211,6 +215,7 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
   window.hubSet=function(k,v){D[k]=v?1:0;try{localStorage.setItem(KEY,JSON.stringify(D));}catch(x){}paint();};
 })();
 </script>
+<script src="advice.js?v=1211a"></script>
 <script>
 /* ── 내 현황: 네 앱의 서버 기록을 모아 무엇을 했고 무엇이 남았는지 보여 준다 ── */
 (function(){
@@ -282,6 +287,8 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     h+='<ul>'+rows.map(function(r){return '<li class="'+(r.done?'ok':r.half?'half':'')+'"><span class="ic">'+(r.done?'✅':r.half?'🟡':'⬜')+'</span><div class="t"><b>'+esc(r.a.nm)+'</b> <small>'+esc(r.a.sub)+' · '+esc(r.det)+'</small></div><a href="'+r.a.url+'" target="_blank" rel="noopener">'+(r.done?'복습':r.half?'이어서':'시작')+'</a></li>';}).join("")+'</ul>';
     if(err.moon==="cs")h+='<form id="csF" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input name="cs" placeholder="아라호 콜사인" autocomplete="off"><button class="gob" type="submit">아라호 기록 확인</button></form>';
     h+='<p class="hint" style="margin:8px 0 0">✅ 다 함 · 🟡 하는 중 · ⬜ 아직 안 함 — 연습실은 실전을 한 번 제출하면 ✅가 돼요.</p>';
+    if(window.HubAdvice){var AD=window.HubAdvice.make(R);
+      h+='<div class="adv"><h3>🧭 '+esc(ME.name||"")+'의 시험 준비 처방</h3><p class="ah">'+AD.head+'</p><ol>'+AD.lines.map(function(l){return '<li><span class="ai">'+l.ic+'</span><div>'+l.t+'</div></li>';}).join("")+'</ol><p class="hint" style="margin:6px 0 0">내 기록으로 자동으로 만든 처방이에요. 더 풀고 ‘새로 고침’을 누르면 바뀌어요.</p></div>';}
     body.innerHTML=h;
     rows.forEach(function(r){
       var card=document.querySelector('.card[data-k="'+r.a.k+'"]');if(!card)return;var m=card.querySelector(".mine");
