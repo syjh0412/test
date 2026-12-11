@@ -139,7 +139,7 @@ function lock(msg, checked) {
     post({ action: 'rows', pin: pin, cls: '' }).then(function (r) { if (r.error) { m.innerHTML = '<b>' + esc(r.error) + '</b>'; return; } setFlag('open'); enter(); }).catch(function () { m.innerHTML = '<b>서버에 연결하지 못했어요.</b>'; }); };
 }
 function enter() {
-  if (!TP && ME && UNITS.some(function (u) { return !unitDone(u); })) { if (!PW) { ME = null; try { sessionStorage.removeItem('test_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
+  if (false && !TP && ME && UNITS.some(function (u) { return !unitDone(u); })) /* 12.11 잠금 해제: 다른 기기 기록이 늦게 들어와도 누구나 들어올 수 있게 */ { if (!PW) { ME = null; try { sessionStorage.removeItem('test_in'); } catch (e) { } return gate('세 단원 연습 기록을 확인하려면 다시 입장해 주세요.'); } return lock(); }
   app.innerHTML = ''; window.XPRAC.open();
   var x = document.getElementById('exmX'), pg = document.getElementById('exmPg');
   x.textContent = TP ? '← 선생님 화면' : '나가기';
