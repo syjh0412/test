@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#f3f5f9;color:#16223a;line-height:1.5;font-size:15px}
-.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 60px}
+.wrap{max-width:1680px;margin:0 auto;padding:18px 14px 60px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
 header h1{font-size:20px;margin:0}
 header small{color:#62708a}
@@ -25,7 +25,7 @@ button{font:inherit;cursor:pointer}
 .card h2 small{font-weight:500;color:#62708a;font-size:13px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:640px}
-th,td{padding:7px 8px;text-align:center;border-bottom:1px solid #e6eaf1;white-space:nowrap}
+th,td{padding:6px 5px;text-align:center;border-bottom:1px solid #e6eaf1;white-space:nowrap}
 thead th{font-size:13px;color:#46546e;background:#f6f8fb;position:sticky;top:0;cursor:default}
 thead th.srt{cursor:pointer;text-decoration:underline dotted}
 td.nm,th.nm{text-align:left}
@@ -59,9 +59,10 @@ ul.none{margin:6px 0 0;padding-left:18px;color:#46546e;font-size:14px}
 .dt{display:block;margin:6px auto 0;padding:4px 9px;border:1.5px solid #1f3a5f;border-radius:999px;background:#fff;color:#1f3a5f;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .gt{display:block;margin:6px auto 0;padding:4px 10px;border:0;border-radius:999px;background:#e5e7eb;color:#374151;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}.gt.on{background:#0f766e;color:#fff}
 .dt:hover{background:#1f3a5f;color:#fff}
-td.adv,th.adv{text-align:left;min-width:240px;max-width:360px;font-size:12.5px;white-space:normal;word-break:keep-all}
-td.adv summary{cursor:pointer;color:#1f3a5f;font-weight:700;line-height:1.4}
-td.adv .advd{margin-top:5px;font-size:12.5px;line-height:1.5;font-weight:400;color:#1f2937}td.adv .advd ol{margin:4px 0 0;padding-left:0;list-style:none}td.adv .advd li{margin:3px 0}
+.pc small{white-space:normal;max-width:150px;margin:0 auto;font-size:11.3px;line-height:1.35}
+.advb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;border:0;border-radius:999px;background:#eef2ff;color:#3730a3;font:inherit;font-size:11.5px;font-weight:800;padding:2px 9px;cursor:pointer;max-width:170px;white-space:normal;text-align:left;line-height:1.35}
+tr.advr td{text-align:left;white-space:normal;background:#f7f8ff;padding:8px 12px}
+.advd{font-size:13px;line-height:1.55;color:#1f2937;word-break:keep-all}.advd ol{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 14px}.advd li{margin:0}
 </style>
 </head>
 <body>
@@ -215,15 +216,19 @@ function allHTML(){
     h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td></tr>';});
   return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';
 }
+var ADVALL=false;
+function advShort(s){return window.HubAdvice?window.HubAdvice.make(s).short:"";}
 function advCell(s){if(!window.HubAdvice)return "";var AD=window.HubAdvice.make(s);
-  return '<details><summary>'+esc(AD.short)+'</summary><div class="advd"><b>'+AD.head+'</b><ol>'+AD.lines.map(function(l){return '<li>'+l.ic+' '+l.t+'</li>';}).join("")+'</ol></div></details>';}
+  return '<div class="advd"><b>🧭 '+esc(s.num)+'번 '+esc(s.name||"")+' 처방</b> — '+AD.head+'<ol>'+AD.lines.map(function(l){return '<li>'+l.ic+' '+l.t+'</li>';}).join("")+'</ol></div>';}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-adv]");if(b){var r=document.getElementById(b.dataset.adv);if(r)r.hidden=!r.hidden;return;}
+  if(e.target.closest&&e.target.closest("#advall")){ADVALL=!ADVALL;draw();}});
 function clsHTML(c){
   var L=students(c);
   if(SORT==="num")L.sort(function(a,b){return a.s.num-b.s.num;});else if(SORT==="tot")L.sort(function(a,b){return a.p-b.p||a.s.num-b.s.num;});
   else L.sort(function(a,b){return a.st[SORT].done-b.st[SORT].done||a.s.num-b.s.num;});
-  var h=errBox(c)+'<div class="card"><h2>'+esc(c)+'반 학생별 진행 <small>'+L.length+'명 · 제목을 누르면 적게 푼 순서로 정렬</small></h2>'+legend()+'<div class="scroll"><table><thead><tr><th class="nm srt" data-s="num">번호 · 이름'+(SORT==="num"?" ▲":"")+'</th>'+
-    APPS.map(function(A){return '<th class="srt" data-s="'+A.k+'">'+esc(A.unit)+(SORT===A.k?" ▲":"")+'<br><span style="font-weight:500">'+esc(A.nm)+'</span>'+gateBtn(A,c)+dtBtn(A,c)+'</th>';}).join("")+'<th class="srt" data-s="tot">전체 진행'+(SORT==="tot"?" ▲":"")+'</th><th class="adv">🧭 처방 <span style="font-weight:500">(누르면 자세히)</span></th></tr></thead><tbody>';
-  L.forEach(function(r){h+='<tr class="'+(r.p===0?"zero":"")+'"><td class="nm"><b>'+esc(r.s.num)+'번 '+esc(r.s.name||"")+'</b></td>'+APPS.map(function(A){return '<td>'+cell(r.st[A.k],A)+'</td>';}).join("")+'<td>'+tot(r.p)+'</td><td class="adv">'+advCell(r.s)+'</td></tr>';});
+  var h=errBox(c)+'<div class="card"><h2>'+esc(c)+'반 학생별 진행 <small>'+L.length+'명 · 제목을 누르면 적게 푼 순서로 정렬 · 이름 밑 🧭를 누르면 처방</small> <button type="button" class="advb" id="advall" style="max-width:none">'+(ADVALL?'🧭 처방 모두 접기':'🧭 처방 모두 펼치기')+'</button></h2>'+legend()+'<div class="scroll"><table><thead><tr><th class="nm srt" data-s="num">번호 · 이름'+(SORT==="num"?" ▲":"")+'</th>'+
+    APPS.map(function(A){return '<th class="srt" data-s="'+A.k+'">'+esc(A.unit)+(SORT===A.k?" ▲":"")+'<br><span style="font-weight:500">'+esc(A.nm)+'</span>'+gateBtn(A,c)+dtBtn(A,c)+'</th>';}).join("")+'<th class="srt" data-s="tot">전체 진행'+(SORT==="tot"?" ▲":"")+'</th></tr></thead><tbody>';
+  L.forEach(function(r){h+='<tr class="'+(r.p===0?"zero":"")+'"><td class="nm"><b>'+esc(r.s.num)+'번 '+esc(r.s.name||"")+'</b><br><button type="button" class="advb" data-adv="adv_'+esc(c)+'_'+esc(r.s.num)+'" title="누르면 처방 전체">🧭 '+esc(advShort(r.s))+'</button></td>'+APPS.map(function(A){return '<td>'+cell(r.st[A.k],A)+'</td>';}).join("")+'<td>'+tot(r.p)+'</td></tr><tr class="advr" id="adv_'+esc(c)+'_'+esc(r.s.num)+'"'+(ADVALL?'':' hidden')+'><td colspan="'+(APPS.length+2)+'">'+advCell(r.s)+'</td></tr>';});
   if(!L.length)h+='<tr><td colspan="6">명단이 없어요.</td></tr>';
   h+='</tbody></table></div>';
   var z=L.filter(function(r){return r.p===0;});
