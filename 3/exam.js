@@ -1148,7 +1148,7 @@ function xKeyEssays(){
   n.subs.map((s,i)=>`<p style="margin:10px 0 4px"><b>(${i+1})</b> ${esc(s.q)} <span class="xp">[${s.pts}점]</span></p><div style="background:#eaf8ef;border-left:4px solid #2f9e63;border-radius:6px;padding:8px 10px;color:#123;line-height:1.7"><b>예시 답안</b> ${esc(n.model[i]||'')}</div>`).join('')+
   `<table class="xtbl" style="margin-top:10px"><tr><th>채점 기준</th><th>점수</th></tr>${n.rubric.map(r=>`<tr><td style="text-align:left">${esc(r[0])}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`).join('')+'</div>';}
 function xPaperHTML(){
- if(!XPAPER)XPAPER={a:{},t0:Date.now(),sub:false};
+ if(!XPAPER){XPAPER={a:{},t0:Date.now(),sub:false};xLive.cur=0;setTimeout(()=>xLive(true),0);}
  const rev=XPAPER.sub,n=Object.keys(XPAPER.a).length,ONLY=XPAPER.only,QS=ONLY?XQ.filter(q=>ONLY.includes(q.id)):XQ;let h="";
  const nWrong=rev&&!XPAPER.key?QS.filter(q=>XPAPER.a[q.id]!==q.ans).length:0,wBtn=nWrong?`<button class="xbtn g" id="xWrong" style="margin-top:8px;margin-left:6px">🎯 틀린 ${nWrong}문항만 다시 풀기</button>`:'';
  if(ONLY){ if(rev){const k=QS.length-nWrong;h+=`<div class="xcard"><h3>🎯 틀린 문항 다시 풀기 — <b>${k} / ${QS.length}문항</b> 맞힘</h3><p>${nWrong?`아직 ${nWrong}문항이 남았어요. 아래 해설을 읽고 한 번 더!`:'🎉 틀렸던 문항을 모두 맞혔어요! 이제 진짜 내 것이에요.'} <span class="small">(연습이라 점수·실전 기록에는 들어가지 않아요)</span></p>${wBtn}<button class="xbtn" id="xAgain" style="margin-top:8px;margin-left:6px">🔁 전체 다시 풀기</button></div>`;}
@@ -1236,7 +1236,11 @@ function xPick(id,i){
  const gv=document.getElementById("xGive_"+id);if(gv)gv.onclick=()=>{sv.ok=1;sv.p=0;sv.gv=1;XS.exam[id]=sv;xDoneMark();xLog(`연습 ${XQ.indexOf(q)+1}번 (${q.topic})`,'해설 보기','해설로 공부');xSave();XMARK[id]={};XCUT[id]={};renderExamPrac();
   document.getElementById("xf_"+id).innerHTML=`<div class="xfb ok"><b>정답은 ${XNUM[q.ans]} ${esc(xOptLabel(q,q.ans))}</b><div class="small">위의 핵심 개념 정리와 보기마다의 까닭을 읽은 뒤, ‘이 문제 다시 풀기’로 스스로 한 번 더 풀어 봐요.</div></div>`;};}
 
-function xPaperPick(id,i){if(!XPAPER||XPAPER.sub)return;XPAPER.a[id]=XPAPER.a[id]===i?undefined:i;if(XPAPER.a[id]===undefined)delete XPAPER.a[id];
+function xLive(force){const G2=window.GTX||{};if(!G2.live||!XPAPER||XPAPER.only||XPAPER.key||xDemo()||(G2.isTP&&G2.isTP()))return;
+ const now=Date.now();if(!force&&now-(xLive.t||0)<8000){clearTimeout(xLive.h);xLive.h=setTimeout(()=>xLive(true),8000-(now-(xLive.t||0)));return;}
+ clearTimeout(xLive.h);xLive.t=now;const xf=XS.xfull||{};
+ G2.live({k:XU.k,n:Object.keys(XPAPER.a).length,tot:XQ.length,cur:xLive.cur||0,t0:XPAPER.t0,run:(xf.n||0)+(XPAPER.sub?0:1),sub:!!XPAPER.sub,sc:XPAPER.sub&&XPAPER.res?XPAPER.res.pts:null,at:now});}
+function xPaperPick(id,i){if(!XPAPER||XPAPER.sub)return;xLive.cur=XQ.findIndex(q=>q.id===id)+1;setTimeout(()=>xLive(),0);XPAPER.a[id]=XPAPER.a[id]===i?undefined:i;if(XPAPER.a[id]===undefined)delete XPAPER.a[id];
  xRedraw(id);const c=document.getElementById("xCnt");if(c)c.textContent=Object.keys(XPAPER.a).length;}
 function xSubmit(){
  if(XPAPER.only){const QS=XQ.filter(q=>XPAPER.only.includes(q.id)),bt0=document.getElementById("xSubmit"),left0=QS.filter(q=>XPAPER.a[q.id]==null).length;
@@ -1251,7 +1255,7 @@ function xSubmit(){
   xLog(`실전 모드 ${xf.n}회`,XQ.map((q,i)=>`${i+1}:${XPAPER.a[q.id]==null?'-':XNUM[XPAPER.a[q.id]]}`).join(" "),`${s}/${XTOTAL}점 (${c}/${XQ.length}) ${min}분`);
   if(pts)xAdd(pts);else xSave();}
  else{xf.best=Math.max(xf.best||0,s);}
- XPAPER.sub=true;XPAPER.res={c,s,min,pts};clearInterval(XCLK);renderExamPrac();xTopScroll();}
+ XPAPER.sub=true;XPAPER.res={c,s,min,pts};clearInterval(XCLK);renderExamPrac();xTopScroll();xLive(true);}
 
 /* ═══ ③ 논술형 — 조건 찾기 → 쓰기 → 자동 점검 → 제출 후 예시 답안·채점 기준으로 스스로 채점 ═══ */
 function xnSv(n){return XS.essay[n.id]||{};}
@@ -1323,11 +1327,12 @@ function xnSubmit(n){
 /* ═══ 선생님 화면 — 반별 진행 · 문항별 첫 시도 정답률 · 학생별 문항 띠 · 실전 점수 · 논술 답 ═══
    rows: 서버에서 불러온 반 기록 중 종류가 'final'인 것 [{num,name,t,val:{exam,essay,xfull,pts,log}}]
    ros : 그 반 명단 [{num,name(가린 이름)}] — 아직 시작하지 않은 학생을 찾는 데 쓴다 */
-function xTeacherHTML(rows, ros) {
+function xTeacherHTML(rows, ros, live) {
+  var LIVEH = xLiveHTML(live || [], rows || [], ros || []);
   rows = (rows || []).filter(function (r) { return r && r.key === (typeof XU !== 'undefined' ? XU.k : 'final') && r.val; }).sort(function (a, b) { return Number(a.num) - Number(b.num); })
     .map(function (r) { var d = r.val || {}; return { x: r, ex: d.exam || {}, es: d.essay || {}, xf: d.xfull || {}, pts: d.pts || 0, log: d.log || [] }; });
   var st = function (r, q) { var v = r.ex[q.id]; if (!v || !v.t && !v.ok) return 0; if (v.gv) return 3; if (v.ok) return v.t === 1 ? 1 : 2; return 4; };
-  var h = '<div class="tcard"><h3>📊 문항별 현황 <small>참여 ' + rows.length + '명' + (ros && ros.length ? ' / 명단 ' + ros.length + '명' : '') + '</small></h3>';
+  var h = LIVEH + '<div class="tcard"><h3>📊 문항별 현황 <small>참여 ' + rows.length + '명' + (ros && ros.length ? ' / 명단 ' + ros.length + '명' : '') + '</small></h3>';
   h += '<div class="scroll"><table class="tbl xtq"><thead><tr><th>문항</th>';
   XQ.forEach(function (q, i) { h += '<th title="' + esc(q.topic) + '">' + (i + 1) + '</th>'; });
   h += '</tr></thead><tbody><tr><th>단원 · 주제</th>';
@@ -1394,6 +1399,24 @@ function xOptMissHTML(rows) {
     return '<li><b>' + x.no + '번 ' + XNUM[x.i] + '</b> “' + esc(x.o[0]) + '” <span class="tag ' + (x.o[1] ? 'o' : 'x') + '">' + (x.o[1] ? '옳은 문장인데 ' + x.miss + '명이 빠뜨림' : '틀린 문장인데 ' + x.pick + '명이 고름') + '</span> <span class="tiny">(' + Math.round(x.n / N * 100) + '%)</span><div class="tiny why">' + (x.o[1] ? '○ ' : '✕ ') + esc(x.o[2]) + '</div></li>'; }).join('') + '</ol>';
   h += t + '<p class="tiny">빨간 칸은 40% 이상, 노란 칸은 20% 이상이 잘못 판단한 문장이에요. 칸에 마우스를 올리면 문장이 보여요.</p>';
   return h + '<style>.xtop8{margin:0 0 12px 18px;padding:0;line-height:1.6}.xtop8 li{margin:6px 0}.xtop8 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700}.xtop8 .tag.x{background:#fde2e1;color:#a1281c}.xtop8 .tag.o{background:#fff1d6;color:#8a4b00}.xtop8 .why{color:#555;margin-top:2px}</style></div>';
+}
+
+/* ── 실전 모드 진행 상황(지금 몇 번째 실전을, 몇 문항째 풀고 있는지) ── */
+function xLiveHTML(live, rows, ros) {
+  var now = Date.now(), L = live.map(function (r) { return { num: Number(r.num), name: r.name, v: r.val || {} }; }).filter(function (x) { return x.v.at && now - x.v.at < 15 * 60000; })
+    .sort(function (a, b) { return a.num - b.num; });
+  if (!L.length) return '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>학생이 실전 모드에서 답을 고르기 시작하면 여기에 나와요 (15초마다 갱신)</small></h3></div>';
+  var ago = function (t) { var s = Math.max(0, Math.round((now - t) / 1000)); return s < 60 ? s + '초 전' : Math.round(s / 60) + '분 전'; };
+  var mins = function (t) { return Math.max(0, Math.floor((now - t) / 60000)); };
+  var doing = L.filter(function (x) { return !x.v.sub; }), done = L.filter(function (x) { return x.v.sub; });
+  var h = '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>푸는 중 ' + doing.length + '명 · 방금 제출 ' + done.length + '명 · 15초마다 갱신</small></h3><div class="xlv">';
+  L.forEach(function (x) { var v = x.v, p = v.tot ? Math.round(v.n / v.tot * 100) : 0, idle = now - v.at > 3 * 60000;
+    h += '<div class="xlvc ' + (v.sub ? 'sub' : idle ? 'idle' : '') + '"><div class="nm"><b>' + x.num + '번</b> ' + esc(x.name || '') + ' <span class="run">' + (v.run || 1) + '회째</span></div>' +
+      (v.sub ? '<div class="st">✅ 제출 · <b>' + (v.sc != null ? v.sc + '점' : '') + '</b></div>'
+        : '<div class="bar"><i style="width:' + p + '%"></i></div><div class="st"><b>' + v.n + '/' + v.tot + '</b> 고름' + (v.cur ? ' · 지금 <b>' + v.cur + '번</b>' : '') + ' · ' + mins(v.t0) + '분째</div>') +
+      '<div class="tiny">' + (idle && !v.sub ? '⏸ 멈춤 ' : '') + ago(v.at) + '</div></div>'; });
+  h += '</div><p class="tiny">‘○회째’는 이번이 몇 번째 실전 풀이인지, ‘지금 ○번’은 마지막으로 답을 고른 문항 번호예요. 3분 넘게 움직임이 없으면 회색으로 보여요.</p>';
+  return h + '<style>.xlv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0}.xlvc{border:1.5px solid #c7d2fe;border-radius:10px;padding:7px 9px;background:#f8faff}.xlvc.sub{border-color:#86efac;background:#f0fdf4}.xlvc.idle{opacity:.55}.xlvc .nm{font-size:14px}.xlvc .run{font-size:11.5px;background:#1f3a5f;color:#fff;border-radius:999px;padding:0 7px;margin-left:2px}.xlvc .bar{height:7px;background:#e5e7eb;border-radius:9px;margin:5px 0 3px;overflow:hidden}.xlvc .bar i{display:block;height:100%;background:#4f46e5}.xlvc .st{font-size:13px}</style></div>';
 }
 window.XPRAC = {
   open: exmOpen, close: exmClose, teacherHTML: xTeacherHTML,

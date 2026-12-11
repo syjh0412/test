@@ -18,7 +18,9 @@ window.GTX = {
   me: function () { return TP ? null : ME; },
   isTP: function () { return TP; }, isG: function () { return false; },
   getX: function () { return TP ? null : SFINAL; }, /* 서버에 남은 연습실 기록(다른 기기에서 푼 것) — 엔진이 이 기기 기록과 문항별로 합친다 */
-  sync: function (key, val) { if (TP || !ME) return; pend = { cls: ME.cls, num: ME.num, name: ME.name, key: KIND, val: val }; flush(); }
+  sync: function (key, val) { if (TP || !ME) return; pend = { cls: ME.cls, num: ME.num, name: ME.name, key: KIND, val: val }; flush(); },
+  /* 실전 모드 진행 상황 신호(시트에 쓰지 않고 서버 캐시에만, 10분 보관) */
+  live: function (val) { if (TP || !ME) return; post({ cls: ME.cls, num: ME.num, name: ME.name, key: 'xlive', val: val }).catch(function () { }); }
 };
 
 /* ── 학생 입장 ── */
@@ -175,7 +177,7 @@ function teacher() {
     document.getElementById('tre').onclick = function () { load(true); };
     document.getElementById('tdemo').onclick = function () { clearInterval(TTIMER); enter(); };
     document.getElementById('tout').onclick = function () { tforget(); gate(); };
-    load(true); clearInterval(TTIMER); TTIMER = setInterval(function () { load(false); }, 30000);
+    load(true); clearInterval(TTIMER); TTIMER = setInterval(function () { load(false); }, 15000);
   });
 }
 function tGate(set) {
@@ -196,9 +198,10 @@ function load(showWait) {
     if (r.error) { body.innerHTML = '<p class="tiny"><b>' + esc(r.error) + '</b></p>'; return; }
     var open = {}; [].forEach.call(body.querySelectorAll('tr.xtd'), function (t) { if (!t.hidden) open[t.id] = 1; });
     TROWS = (r.rows || []).filter(function (x) { return x.key === KIND; });
-    body.innerHTML = window.XPRAC.teacherHTML(TROWS, (ROSTER || {})[cls] || []);
+    var XL = (r.rows || []).filter(function (x) { return x.key === 'xlive' && x.val && x.val.k === KIND; });
+    body.innerHTML = window.XPRAC.teacherHTML(TROWS, (ROSTER || {})[cls] || [], XL);
     Object.keys(open).forEach(function (id) { var t = document.getElementById(id); if (t) t.hidden = false; });
-    var d = new Date(); stat.textContent = cls + '반 · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' 기준 · 30초마다 자동 갱신';
+    var d = new Date(); stat.textContent = cls + '반 · ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2) + ' 기준 · 15초마다 자동 갱신';
   }).catch(function () { if (showWait) body.innerHTML = '<p class="tiny"><b>서버에 연결하지 못했어요. ‘새로 고침’을 눌러 주세요.</b></p>'; });
 }
 
