@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연습실 2 오답 정리 · 우리 학년이 많이 틀린 문장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#1b2433;--mut:#5b6678;--line:#dfe4ec;--o:#0f766e;--x:#b42318;--f:#c2410c;--g:#0e7490;--m:#4f46e5}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1f6;color:var(--ink);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.45}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#1b2433;color:#fff}
+.bar button,.bar a{font:inherit;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;border:0;background:#fff;color:#1b2433;cursor:pointer;text-decoration:none}
+.bar button.on{background:#ffd66b}
+.page{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:10mm 10mm 8mm;box-shadow:0 2px 14px rgba(0,0,0,.08)}
+h1{margin:0;font-size:20px;letter-spacing:-.3px}
+.sub{margin:2px 0 7px;color:var(--mut);font-size:12.3px}
+.key{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;margin-bottom:7px}
+.box{border-radius:10px;padding:7px 10px;font-size:12.3px}
+.box h2{margin:0 0 3px;font-size:13.5px}
+.box ol,.box ul{margin:0;padding-left:16px}
+.box li{margin:1px 0}
+.find{background:#fff1f0;border:1.5px solid #f3b6b0}
+.find b.big{font-size:17px;color:var(--x)}
+.how{background:#fff8e6;border:1.5px solid #e0a526}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}
+.it{border:1.4px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:5px 8px 5px;break-inside:avoid;font-size:12px}
+.it .hd{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11.3px;color:var(--mut)}
+.it .rk{display:inline-block;min-width:19px;text-align:center;background:var(--ink);color:#fff;border-radius:5px;font-weight:800;font-size:11px;padding:0 4px}
+.it .u{font-weight:800;color:var(--c)}
+.it .pc{margin-left:auto;font-weight:800;color:var(--x)}
+.it .ctx{color:var(--mut);font-size:11.3px;margin:2px 0 1px}
+.it .s{font-size:13px;font-weight:700;margin:1px 0}
+.it .ans{display:flex;align-items:flex-start;gap:6px;margin-top:2px}
+.chip{flex:none;display:inline-block;border-radius:6px;padding:0 6px;font-weight:900;font-size:12.5px;color:#fff}
+.chip.o{background:var(--o)}.chip.x{background:var(--x)}
+.why{font-size:11.8px;color:#374151}
+.tag{font-size:10.8px;border-radius:999px;padding:0 6px;font-weight:700}
+.tag.miss{background:#fff1d6;color:#8a4b00}.tag.pick{background:#fde2e1;color:#a1281c}
+.blank{display:none;gap:6px;align-items:center;font-size:12.5px;margin-top:3px}
+.blank span{display:inline-block;width:22px;height:22px;border:1.6px solid #9aa4b5;border-radius:50%;text-align:center;line-height:19px;font-weight:800;color:#9aa4b5}
+.blank em{font-style:normal;color:var(--mut);font-size:11.3px;flex:1;border-bottom:1px dashed #b8c0cc;height:16px}
+.f{--c:var(--f)}.g{--c:var(--g)}.m{--c:var(--m)}
+.foot{margin-top:6px;text-align:center;color:var(--mut);font-size:11px}
+.akey{display:none}
+.akey table{width:100%;border-collapse:collapse;font-size:12px}
+.akey th,.akey td{border:1px solid var(--line);padding:3px 5px;vertical-align:top}
+.akey th{background:#f3f5f9}
+/* 활동지판 */
+body.act .it .ans,body.act .it .pc,body.act .it .tag,body.act .find{display:none}
+body.act .blank{display:flex}
+body.act .key{grid-template-columns:1fr}
+body.act .akey{display:block}
+@media screen and (max-width:760px){.page{width:auto;min-height:0;margin:0;padding:12px;box-shadow:none}.list,.key{grid-template-columns:1fr}}
+@media print{@page{size:A4;margin:0}body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}.akey{break-before:page}}
+</style>
+</head>
+<body>
+<div class="bar"><button id="b1" class="on" type="button">📋 정리판(정답·까닭)</button><button id="b2" type="button">✏️ 활동지판(빈칸 + 뒤쪽 정답)</button><button onclick="print()" type="button">🖨️ 인쇄 · PDF</button><a href="./">← 모음 화면</a></div>
+<main class="page" id="pg"></main>
+<main class="page akey" id="ak"></main>
+<script>
+var D={"N": 79, "cls": [["1", 26], ["2", 27], ["3", 26]], "date": "2026-12-11", "top": [{"q": "m08", "no": 16, "i": 0, "ok": 1, "unit": "힘의 작용", "topic": "운동 상태의 변화", "s": "(나)와 (다)에서 물체에는 모두 알짜힘이 작용한다.", "w": "운동 상태(속력이나 방향)가 변하는 물체에는 알짜힘이 작용한다.", "ctx": "(가) 그네 · (나) 곧은 도로에서 점점 빨라지는 자동차 · (다) 일정한 속력으로 지구 주위를 도는 인공위성", "bad": 43, "miss": 43, "pick": 0, "p": 54}, {"q": "m22", "no": 11, "i": 3, "ok": 1, "unit": "지구와 달", "topic": "월식", "s": "월식은 지구에서 밤인 지역 어디에서나 볼 수 있다.", "w": "달 자체가 어두워지는 현상이므로 달이 보이는 밤인 지역 어디서나 볼 수 있다.", "ctx": "지구 그림자와 달의 위치 ①~⑤ — ②는 달 전체가 그림자 속, ⑤는 태양과 지구 사이", "bad": 38, "miss": 38, "pick": 0, "p": 48}, {"q": "m18", "no": 4, "i": 2, "ok": 1, "unit": "지구와 달", "topic": "자전과 일주 운동", "s": "(가)는 서쪽 하늘의 모습이다.", "w": "별이 오른쪽 아래로 비스듬히 지므로 서쪽 하늘이다.", "ctx": "동·서·남·북 하늘의 별 궤적 사진 — (가) 별이 오른쪽 아래로 비스듬히 내려감 · (라) 남쪽 하늘", "bad": 37, "miss": 37, "pick": 0, "p": 47}, {"q": "m03", "no": 15, "i": 2, "ok": 1, "unit": "힘의 작용", "topic": "중력 · 질량과 무게", "s": "달에서 우주 비행사의 질량을 윗접시저울로 재면 48 kg이다.", "w": "윗접시저울은 질량을 잰다. 질량은 달에서도 48 kg으로 같다.", "ctx": "지구에서 질량 48 kg·무게 470.4 N인 우주 비행사, 달에서는 질량 ㉠·무게 ㉡ (달의 중력 = 지구의 1/6)", "bad": 36, "miss": 36, "pick": 0, "p": 46}, {"q": "m07", "no": 8, "i": 4, "ok": 1, "unit": "힘의 작용", "topic": "알짜힘", "s": "알짜힘의 크기는 (가)가 (나)보다 크다.", "w": "(가) 6 N, (나) 4 N이므로 (가)가 더 크다.", "ctx": "(가) 오른쪽 4 N + 오른쪽 2 N · (나) 왼쪽 7 N, 오른쪽 3 N · (다) 왼쪽 4 N, 오른쪽 4 N", "bad": 35, "miss": 35, "pick": 0, "p": 44}, {"q": "m13", "no": 9, "i": 3, "ok": 1, "unit": "기체의 성질", "topic": "압력과 부피 · 감압 용기", "s": "비닐봉지 속 기체의 압력은 (나)가 (가)보다 작다.", "w": "봉지가 부풀어 부피가 커졌으므로 온도가 일정할 때 압력은 작아진다.", "ctx": "감압 용기에 묶은 비닐봉지를 넣고 용기 속 공기를 빼냈더니 봉지가 부풀었다 (온도 일정)", "bad": 35, "miss": 35, "pick": 0, "p": 44}, {"q": "m19", "no": 2, "i": 1, "ok": 1, "unit": "지구와 달", "topic": "공전과 연주 운동", "s": "지구가 A에 있을 때 한밤중 남쪽 하늘에서 사자자리를 볼 수 있다.", "w": "한밤중 남쪽 하늘에는 태양의 반대쪽인 사자자리가 보인다.", "ctx": "지구가 A에 있을 때 태양 쪽에는 물병자리, 반대쪽에는 사자자리가 있다", "bad": 35, "miss": 35, "pick": 0, "p": 44}, {"q": "m09", "no": 14, "i": 1, "ok": 1, "unit": "힘의 작용", "topic": "여러 가지 힘 · 힘의 평형", "s": "(나)에서 공에 작용하는 알짜힘은 0이다.", "w": "부력과 중력이 평형을 이루어 알짜힘이 0이므로 정지해 있다.", "ctx": "(가) 용수철에 매달려 정지한 추 · (나) 물 위에 떠 정지한 공 · (다) (나)의 공 위에 동전을 올려 더 잠긴 채 정지", "bad": 33, "miss": 33, "pick": 0, "p": 42}, {"q": "m17", "no": 10, "i": 2, "ok": 1, "unit": "기체의 성질", "topic": "압력·온도와 부피 종합", "s": "기체 입자 사이의 거리가 멀어지는 현상은 (가)와 (나)이다.", "w": "부피가 커지는 (가)와 (나)에서 입자 사이의 거리가 멀어진다.", "ctx": "(가) 높은 산에서 부푼 과자 봉지 · (나) 뜨거운 물에서 펴진 페트병 · (다) 겨울 밖에서 쭈그러든 풍선", "bad": 33, "miss": 33, "pick": 0, "p": 42}, {"q": "m10", "no": 3, "i": 4, "ok": 0, "unit": "기체의 성질", "topic": "압력", "s": "(가)와 (나)를 비교하면 힘이 작용하는 면적과 압력의 관계를 알 수 있다.", "w": "(가)와 (나)는 면적이 같고 힘만 다르므로 힘과 압력의 관계를 알 수 있다.", "ctx": "똑같은 벽돌 — (가) 1개를 넓은 면으로 · (나) 2개를 넓은 면으로 · (다) 1개를 좁은 면으로 세워 스펀지 위에", "bad": 32, "miss": 0, "pick": 32, "p": 41}, {"q": "m03", "no": 15, "i": 0, "ok": 0, "unit": "힘의 작용", "topic": "중력 · 질량과 무게", "s": "㉠은 8이다.", "w": "질량은 장소가 바뀌어도 변하지 않는다. ㉠은 48이다. 6으로 나누는 것은 무게이다.", "ctx": "지구에서 질량 48 kg·무게 470.4 N인 우주 비행사, 달에서는 질량 ㉠·무게 ㉡ (달의 중력 = 지구의 1/6)", "bad": 31, "miss": 0, "pick": 31, "p": 39}, {"q": "m18", "no": 4, "i": 0, "ok": 0, "unit": "지구와 달", "topic": "자전과 일주 운동", "s": "(라)에서 별은 서쪽에서 동쪽으로 이동한다.", "w": "남쪽 하늘에서 별은 동쪽(왼쪽)에서 서쪽(오른쪽)으로 이동한다.", "ctx": "동·서·남·북 하늘의 별 궤적 사진 — (가) 별이 오른쪽 아래로 비스듬히 내려감 · (라) 남쪽 하늘", "bad": 31, "miss": 0, "pick": 31, "p": 39}], "nO": 9};
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var UC={"힘의 작용":"f","기체의 성질":"g","지구와 달":"m"},N=D.N;
+var clsTxt=D.cls.map(function(c){return c[0]+"반";}).join("·");
+var nO=D.nO,T=D.top.length;
+var h='<h1>📝 정기시험 연습실 2 — 우리 학년이 많이 틀린 문장 TOP '+T+'</h1>'+
+ '<p class="sub">'+clsTxt+' '+N+'명이 실전에서 <b>처음 낸 답</b> 기준 · 퍼센트 = 그 문장을 잘못 판단한 학생 비율 · '+esc(D.date)+'</p>'+
+ '<div class="key"><div class="box find"><h2>🔍 무엇을 많이 틀렸을까?</h2>TOP '+T+' 중 <b class="big">'+nO+'개</b>가 <b>옳은 문장(○)인데 고르지 않은 것</b>이에요.<br>몰라서라기보다 <b>“정답은 2개쯤이겠지” 하고 멈춘</b> 경우가 많았어요. 특히 힘의 작용(질량·무게, 알짜힘, 힘의 평형)과 지구와 달(관측)에서 많이 놓쳤어요.</div>'+
+ '<div class="box how"><h2>✏️ ‘모두 고르기’ 이렇게 풀기</h2><ol><li>①~⑤를 <b>한 문장씩 따로</b> ○/✕ — 앞 문장 답에 끌려가지 않기</li><li>정답 개수를 <b>미리 정하지 않기</b> (1개일 수도, 3개일 수도)</li><li>‘같다/크다/일정’ 같은 말과 <b>조건(무엇이 일정한가)</b>에 밑줄</li></ol></div></div>'+
+ '<div class="list">'+D.top.map(function(x,k){var c=UC[x.unit]||"f";
+  return '<div class="it '+c+'"><div class="hd"><span class="rk">'+(k+1)+'</span><span class="u">'+esc(x.unit)+'</span> · '+x.no+'번 '+esc(x.topic)+'<span class="pc">'+x.p+'%</span></div>'+
+   '<div class="ctx">상황: '+esc(x.ctx)+'</div><div class="s">'+'①②③④⑤'.charAt(x.i)+' '+esc(x.s)+'</div>'+
+   '<div class="ans"><span class="chip '+(x.ok?'o':'x')+'">'+(x.ok?'○':'✕')+'</span><span class="why">'+esc(x.w)+' <span class="tag '+(x.ok?'miss':'pick')+'">'+(x.ok?'옳은데 '+x.miss+'명이 놓침':'틀렸는데 '+x.pick+'명이 고름')+'</span></span></div>'+
+   '<div class="blank"><span>○</span><span>✕</span><em>까닭:</em></div></div>';}).join('')+'</div>'+
+ '<p class="foot">고천중학교 1학년 과학 · 틀린 문장이 바로 시험 전에 채울 빈칸이에요. 하나씩 내 것으로! 💪</p>';
+document.getElementById("pg").innerHTML=h;
+document.getElementById("ak").innerHTML='<h1>✅ 정답과 까닭 (활동지판 뒤쪽)</h1><p class="sub">'+clsTxt+' '+N+'명 기준 · 오른쪽 퍼센트 = 잘못 판단한 학생 비율</p><table><thead><tr><th>#</th><th>문장</th><th>답</th><th>까닭</th><th>%</th></tr></thead><tbody>'+
+ D.top.map(function(x,k){return '<tr><td>'+(k+1)+'</td><td>'+x.no+'번 '+'①②③④⑤'.charAt(x.i)+' '+esc(x.s)+'</td><td style="text-align:center;font-weight:900;color:'+(x.ok?'#0f766e':'#b42318')+'">'+(x.ok?'○':'✕')+'</td><td>'+esc(x.w)+'</td><td>'+x.p+'%</td></tr>';}).join('')+'</tbody></table>';
+function mode(a){document.body.classList.toggle("act",a);document.getElementById("b1").classList.toggle("on",!a);document.getElementById("b2").classList.toggle("on",a);try{history.replaceState(null,"",a?"#act":"#");}catch(e){}}
+document.getElementById("b1").onclick=function(){mode(false);};document.getElementById("b2").onclick=function(){mode(true);};
+mode(/act/.test(location.hash));
+</script>
+</body>
+</html>
