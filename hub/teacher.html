@@ -154,7 +154,7 @@ function start(){
     refresh(true);clearInterval(TIMER);TIMER=setInterval(function(){refresh(false);},60000);});
 }
 function refresh(first){
-  Promise.all(CLS.map(loadClass).concat([loadGate()])).then(function(){
+  Promise.all(CLS.map(loadClass).concat([loadGate(),loadW2()])).then(function(){
     var bad={};CLS.forEach(function(c){Object.keys(ERR[c]||{}).forEach(function(k){bad[k]=ERR[c][k];});});
     var wrong=Object.keys(bad).filter(function(k){return /비밀번호|pin|PIN|코드|권한/.test(bad[k]);});
     if(first&&wrong.length===3){PIN={};keep();clearInterval(TIMER);return gate("비밀번호가 맞지 않아요.");}
@@ -166,7 +166,12 @@ function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A);
   var rs=st.r.map(function(z,k){return '<span class="rd'+(z.end?'':' ing')+'">'+(k+1)+'차 <b>'+z.s+'</b>'+(z.end?'':'<i>'+z.d+'/'+A.q.length+'</i>')+'</span>';}).join('');
   var tip=A.nm+" · 선택형 "+T+"점 만점 · 푼 문항 "+st.done+"/"+A.q.length+st.r.map(function(z,k){return " · "+(k+1)+"차 "+z.s+"점"+(z.end?"":" (푸는 중)");}).join("")+(x.length?" · "+x.join(" · "):"");
   return '<span class="pc p'+lvl(p)+'" title="'+esc(tip)+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
-var GATE={};
+var GATE={},W2PUB=false;
+function loadW2(){return post({action:"gateget",k:"w2"}).then(function(r){W2PUB=!!(r&&r.gate&&r.gate.all);}).catch(function(){});}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#w2pub");if(!b)return;
+  if(!W2PUB&&!confirmW2())return;b.disabled=true;b.textContent="바꾸는 중…";
+  post({action:"gateset",pin:PIN.gas||"",k:"w2",cls:"all",open:!W2PUB}).then(function(r){if(r&&r.error)alert(r.error);W2PUB=!!(r&&r.gate&&r.gate.all);draw();}).catch(function(){b.disabled=false;b.textContent="연결 실패 · 다시";});});
+function confirmW2(){return true;}
 function loadGate(){return post({action:"gateget",k:"final2n"}).then(function(r){if(r&&r.gate)GATE=r.gate;}).catch(function(){});}
 function gateBtn(A,c){if(A.k!=="final2n")return "";var on=!!GATE[String(c)];
   return '<button class="gt '+(on?'on':'')+'" data-gate="'+esc(c)+'" title="누르면 '+esc(c)+'반 연습실 2를 '+(on?'닫아요':'열어요')+'">'+(on?'🔓 열림 · 닫기':'🔒 닫힘 · 열기')+'</button>';}
@@ -181,7 +186,7 @@ function legend(){return '<p class="lg">점수: <b>1차</b> = 처음 풀이, <b>
 function errBox(c){var E={};(c?[c]:CLS).forEach(function(x){Object.keys(ERR[x]||{}).forEach(function(k){E[k]=ERR[x][k];});});
   var ks=Object.keys(E);return ks.length?'<div class="err">불러오지 못한 곳: '+ks.map(function(k){return esc(SRC[k])+" ("+esc(E[k])+")";}).join(", ")+' — 그 칸은 비어 보일 수 있어요.</div>':'';}
 function draw(){
-  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><a class="btn" href="card.html" target="_blank" rel="noopener" style="text-decoration:none">📌 1장 정리 카드</a><a class="btn" href="wrong2.html" target="_blank" rel="noopener" style="text-decoration:none">📝 연습실 2 오답 정리</a><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="./" style="text-decoration:none">🎒 학생용 모음 화면(QR) →</a><button class="btn" id="out">잠그기</button></header>';
+  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><a class="btn" href="card.html" target="_blank" rel="noopener" style="text-decoration:none">📌 1장 정리 카드</a><a class="btn" href="wrong2.html" target="_blank" rel="noopener" style="text-decoration:none">📝 연습실 2 오답 정리</a><button class="btn" id="w2pub" style="'+(W2PUB?'background:#0f766e;color:#fff':'')+'">'+(W2PUB?'🔓 오답 TOP 학생 공개 중':'🔒 오답 TOP 학생에게 숨김')+'</button><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="./" style="text-decoration:none">🎒 학생용 모음 화면(QR) →</a><button class="btn" id="out">잠그기</button></header>';
   h+='<div class="tabs" id="tabs"><button data-c="all" class="'+(TAB==="all"?"on":"")+'">전체 반</button>'+CLS.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(TAB===c?"on":"")+'">'+esc(c)+'반</button>';}).join("")+'</div>';
   h+=TAB==="all"?allHTML():clsHTML(TAB);
   app.innerHTML=h;

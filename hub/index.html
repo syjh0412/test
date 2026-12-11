@@ -72,6 +72,11 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
 .me .err{color:#b42318;font-size:14px;margin:6px 0 0}
 .card .mine{font-size:13px;font-weight:800;border-radius:10px;padding:6px 10px;background:#f4f4f5;color:#3f3f46}
 .card .mine.ok{background:#dcfce7;color:#166534}.card .mine.half{background:#fef3c7;color:#92400e}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}
+.sh{display:flex;flex-direction:column;gap:2px;background:#fff7dd;color:#3a2c00;border-radius:16px;padding:14px 16px;text-decoration:none;border:2px solid #ffd66b}
+.sh .em{font-size:26px;line-height:1}.sh b{font-size:17px;word-break:keep-all}.sh small{font-size:13px;color:#6b5a1f;word-break:keep-all}
+.sh.lock{background:#1a2947;border-color:#33466b;color:#c9d4e8;cursor:not-allowed}.sh.lock small{color:#8496b4}
+@media (max-width:640px){.sheets{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -139,7 +144,11 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     </section>
   </div>
 
-  <p style="text-align:center;margin:14px 0 4px"><a class="go" href="card.html" target="_blank" rel="noopener" style="display:inline-block;padding:10px 18px">📌 시험 전날 1장 정리 카드 보기</a></p>
+  <div class="sheets">
+    <a class="sh" href="card.html" target="_blank" rel="noopener"><span class="em">📌</span><b>시험 전날 1장 정리</b><small>세 단원에서 자주 틀리는 것만 한 장에</small></a>
+    <a class="sh lock" id="w2b" href="wrong2.html#act" target="_blank" rel="noopener" aria-disabled="true"><span class="em">📝</span><b>우리 학년이 많이 틀린 문장 TOP 12</b><small id="w2s">🔒 선생님이 열어 주시면 볼 수 있어요</small></a>
+  </div>
+
   <h2>② 잠깐 쉬어 가기</h2>
   <div class="grid">
     <section class="card extra wide" style="--c:#6d5bd0">
@@ -289,6 +298,16 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
   if(me&&pw){fetch(API_GAS+"?roster=1").then(function(r){return r.json();}).then(function(r){ROS=(r&&r.roster)||{};var e=((ROS[String(me.cls)])||[]).filter(function(x){return String(x.num)===String(me.num);})[0]||{};
     ME={cls:String(me.cls),num:String(me.num),name:e.name||"",pw:pw};load();}).catch(function(){form();});}
   else form();
+})();
+</script>
+<script>
+/* 오답 TOP 12: 선생님이 현황판에서 공개해야 열린다 (시험을 아직 안 본 반이 답을 미리 보지 않게) */
+(function(){var b=document.getElementById("w2b"),t=document.getElementById("w2s");
+  b.addEventListener("click",function(e){if(b.classList.contains("lock")){e.preventDefault();t.textContent="🔒 아직이에요. 선생님이 열어 주시면 볼 수 있어요.";}});
+  function chk(){fetch("https://script.google.com/macros/s/AKfycbxbvXQSs2h9tIhctngXsC4tdaWXCe8lGf3iz2iLqOJQBaazbtuyjCnONKZuI2IJFWVUMg/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"gateget",k:"w2"})})
+    .then(function(r){return r.json();}).then(function(r){var on=!!(r&&r.gate&&r.gate.all);b.classList.toggle("lock",!on);b.setAttribute("aria-disabled",on?"false":"true");
+      t.textContent=on?"연습실 2에서 많이 틀린 문장 — ○/✕ 눌러 다시 판단해 보기":"🔒 선생님이 열어 주시면 볼 수 있어요";}).catch(function(){});}
+  chk();setInterval(chk,60000);
 })();
 </script>
 </body>

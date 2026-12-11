@@ -1194,7 +1194,6 @@ function renderExamPrac(){
  h+=`<div class="xmodes"><button class="${XMODE==='step'?'on':''}" data-xm="step">① 한 문제씩 연습 <span class="pill ${d>=XQ.length?'g':d?'w':''}">${d}/${XQ.length}</span></button>
   <button class="${XMODE==='paper'?'on':''}" data-xm="paper" ${open?'':'disabled'}>② 실전 모드 ${open?(fb!=null?`<span class="pill g">최고 ${fb}/${XTOTAL}점</span>`:'<span class="pill">열림</span>'):`<span style="font-size:12px">🔒 ${XQ.length}문항을 모두 맞히면 열려요</span>`}</button>
   <button class="${XMODE==='essay'?'on':''}" data-xm="essay">③ 논술형 연습 <span class="pill ${nd>=XN.length?'g':nd?'w':''}">${nd}/${XN.length}</span></button></div>`;
- h+=((XS.xfull&&XS.xfull.n)||TEACHER)?`<button type="button" class="xw2" id="xW2">📝 <b>우리 학년이 많이 틀린 문장 TOP 12</b> — 나도 다시 판단해 보기 →</button>`:`<div class="xw2 lk">🔒 실전 모드를 한 번 제출하면 <b>‘우리 학년이 많이 틀린 문장 TOP 12’</b>가 열려요.</div>`;
  h+=XMODE==="step"?xStepHTML():XMODE==="essay"?xnHTML():xPaperHTML();
  xBody().innerHTML=h; xHead(); xBind(); if(XMODE==="essay")xnBind();
  xBody().querySelectorAll("[data-xm]").forEach(b=>b.onclick=()=>{XMODE=b.dataset.xm;if(XPAPER&&XPAPER.key)XPAPER=null;renderExamPrac();xTopScroll();});
@@ -1536,10 +1535,3 @@ window.XPRAC = {
 })();
 
 (function(){var st=document.createElement('style');st.textContent='#exm .xmo{text-align:left;cursor:default;flex:1}#exm button.xmo{cursor:pointer}#exm .xmine{font-size:13px;color:#a1281c;margin-left:6px}#exm .xmine.miss{color:#b06a00}';document.head.appendChild(st);})();
-
-function xW2Open(){let ov=document.getElementById('xW2ov');if(ov){ov.hidden=false;return;}
- ov=document.createElement('div');ov.id='xW2ov';
- ov.innerHTML='<div class="xw2h"><b>📝 우리 학년이 많이 틀린 문장</b><button type="button" id="xW2x">✕ 닫고 연습실로</button></div><iframe src="../hub/wrong2.html?app=1#act" title="우리 학년이 많이 틀린 문장"></iframe>';
- document.body.appendChild(ov);document.getElementById('xW2x').onclick=()=>{ov.hidden=true;};}
-document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#xW2'))xW2Open();});
-(function(){var st=document.createElement('style');st.textContent='#exm .xw2{display:block;width:100%;text-align:left;margin:8px 0 4px;padding:11px 14px;border:2px solid #0f766e;border-radius:12px;background:#ecfdf5;color:#064e3b;font:inherit;font-size:15px;cursor:pointer}#exm .xw2.lk{border-style:dashed;border-color:#9ca3af;background:#f9fafb;color:#4b5563;cursor:default;font-size:14px}#xW2ov{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column}#xW2ov[hidden]{display:none}#xW2ov .xw2h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1b2433;color:#fff;font-size:16px}#xW2ov .xw2h button{margin-left:auto;border:0;border-radius:999px;background:#ffd66b;color:#1b2433;font:inherit;font-weight:800;padding:7px 14px;cursor:pointer}#xW2ov iframe{flex:1;border:0;width:100%}';document.head.appendChild(st);})();
