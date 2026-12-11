@@ -1260,15 +1260,16 @@ function xOptMissHTML(rows) {
     q.opts.forEach(function (o, i) { var bit = 1 << i, pick = 0, miss = 0;
       subs.forEach(function (r) { var a = r.xf.a1[q.id] || 0, on = !!(a & bit); if (o[1] && !on) miss++; if (!o[1] && on) pick++; });
       var n = pick + miss, p = n / N; all.push({ no: no, i: i, o: o, n: n, pick: pick, miss: miss });
-      t += '<td class="' + (p >= 0.4 ? 'low' : p >= 0.2 ? 'gv' : '') + '" title="' + esc(XNUM[i] + ' ' + o[0] + (o[1] ? ' (○) — 빠뜨린 학생 ' : ' (✕) — 고른 학생 ') + n + '명') + '">' + (n || '-') + '</td>'; });
+      var tip = JSON.stringify({ h: no + '번 ' + XNUM[i] + (o[1] ? ' · 옳은 문장(○)' : ' · 틀린 문장(✕)'), s: o[0], c: o[1] ? '옳은 문장인데 빠뜨린 학생 ' + miss + '명' : '틀린 문장인데 고른 학생 ' + pick + '명', w: o[2], ok: !!o[1] });
+      t += '<td class="xomc ' + (p >= 0.4 ? 'low' : p >= 0.2 ? 'gv' : '') + '" data-tip="' + esc(tip) + '" onmouseenter="xOMTip(this)" onmouseleave="xOMTip()" onclick="xOMTip(this,1)">' + (n || '-') + '</td>'; });
     t += '<td>' + ok + '/' + N + '</td></tr>'; });
   t += '</tbody></table></div>';
   all.sort(function (a, b) { return b.n - a.n; });
   var top = all.filter(function (x) { return x.n > 0; }).slice(0, 8);
   if (top.length) h += '<p style="margin:4px 0 6px"><b>📌 수업에서 짚을 문장 TOP ' + top.length + '</b></p><ol class="xtop8">' + top.map(function (x) {
     return '<li><b>' + x.no + '번 ' + XNUM[x.i] + '</b> “' + esc(x.o[0]) + '” <span class="tag ' + (x.o[1] ? 'o' : 'x') + '">' + (x.o[1] ? '옳은 문장인데 ' + x.miss + '명이 빠뜨림' : '틀린 문장인데 ' + x.pick + '명이 고름') + '</span> <span class="tiny">(' + Math.round(x.n / N * 100) + '%)</span><div class="tiny why">' + (x.o[1] ? '○ ' : '✕ ') + esc(x.o[2]) + '</div></li>'; }).join('') + '</ol>';
-  h += t + '<p class="tiny">빨간 칸은 40% 이상, 노란 칸은 20% 이상이 잘못 판단한 문장이에요. 칸에 마우스를 올리면 문장이 보여요.</p>';
-  return h + '<style>.xtop8{margin:0 0 12px 18px;padding:0;line-height:1.6}.xtop8 li{margin:6px 0}.xtop8 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700}.xtop8 .tag.x{background:#fde2e1;color:#a1281c}.xtop8 .tag.o{background:#fff1d6;color:#8a4b00}.xtop8 .why{color:#555;margin-top:2px}</style></div>';
+  h += t + '<p class="tiny">빨간 칸은 40% 이상, 노란 칸은 20% 이상이 잘못 판단한 문장이에요. 칸에 마우스를 올리거나 칸을 누르면(태블릿·전자칠판) 그 문장과 해설이 떠요.</p>';
+  return h + '<style>.xtop8{margin:0 0 12px 18px;padding:0;line-height:1.6}.xtop8 li{margin:6px 0}.xtop8 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12.5px;font-weight:700}.xtop8 .tag.x{background:#fde2e1;color:#a1281c}.xtop8 .tag.o{background:#fff1d6;color:#8a4b00}.xtop8 .why{color:#555;margin-top:2px}.xomc{cursor:pointer}.xomc:hover{outline:2px solid #4f46e5;outline-offset:-2px}</style></div>';
 }
 
 /* ── 실전 모드 진행 상황(지금 몇 번째 실전을, 몇 문항째 풀고 있는지) ── */
@@ -1303,6 +1304,26 @@ function xSubCountHTML(rows, ros) {
     (R && not.length && N ? '<div class="tiny">아직 제출 안 함 ' + not.length + '명: ' + not.join(', ') + '</div>' : '') +
     '<style>.xsubc .big{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}.xsubc .big b{font-size:30px;color:#0f766e}.xsubc .lab{font-weight:800}.xsubc .of{color:#6b7280}.xsubc .pbar{flex:1;min-width:120px;max-width:320px;height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden}.xsubc .pbar i{display:block;height:100%;background:#0f766e}.xsubc .more{font-size:14px;color:#374151}</style></div>';
 }
+
+/* 선택지별 오답 칸: 마우스를 올리거나 누르면 문장·해설을 띄운다 (누르면 고정, 다시 누르거나 바깥을 누르면 닫힘) */
+window.xOMTip = function (el, pin) {
+  var box = document.getElementById('xomTip');
+  if (!box) { box = document.createElement('div'); box.id = 'xomTip';
+    box.style.cssText = 'position:fixed;z-index:9999;max-width:420px;background:#111827;color:#fff;border-radius:12px;padding:10px 13px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none';
+    document.body.appendChild(box);
+    document.addEventListener('click', function (e) { if (box.dataset.pin && !e.target.closest('.xomc') && !e.target.closest('#xomTip')) { box.dataset.pin = ''; box.style.display = 'none'; } });
+    window.addEventListener('scroll', function () { if (!box.dataset.pin) box.style.display = 'none'; }, true); }
+  if (!el) { if (!box.dataset.pin) box.style.display = 'none'; return; }
+  if (pin) { if (box.dataset.pin === el.dataset.tip) { box.dataset.pin = ''; box.style.display = 'none'; return; } box.dataset.pin = el.dataset.tip; }
+  else if (box.dataset.pin) return;
+  var d; try { d = JSON.parse(el.dataset.tip); } catch (x) { return; }
+  box.innerHTML = '<div style="font-weight:800;color:' + (d.ok ? '#86efac' : '#fca5a5') + '">' + esc(d.h) + '</div><div style="margin:4px 0;font-size:15px">“' + esc(d.s) + '”</div>' +
+    '<div style="font-weight:700;color:#fde68a">' + esc(d.c) + '</div><div style="margin-top:4px;color:#d1d5db">' + (d.ok ? '○ ' : '✕ ') + esc(d.w) + '</div>' + (pin ? '<div style="margin-top:6px;font-size:12px;color:#9ca3af">다시 누르면 닫혀요</div>' : '');
+  box.style.display = 'block';
+  var r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+  var x = Math.min(window.innerWidth - bw - 8, Math.max(8, r.left + r.width / 2 - bw / 2)), y = r.top - bh - 8; if (y < 8) y = r.bottom + 8;
+  box.style.left = x + 'px'; box.style.top = y + 'px';
+};
 window.XPRAC = {
   open: exmOpen, close: exmClose, teacherHTML: xTeacherHTML,
   tog: function (i) { var t = $('xtd_' + i); if (t) t.hidden = !t.hidden; },
