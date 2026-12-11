@@ -1403,13 +1403,14 @@ function xOptMissHTML(rows) {
 
 /* ── 실전 모드 진행 상황(지금 몇 번째 실전을, 몇 문항째 풀고 있는지) ── */
 function xLiveHTML(live, rows, ros) {
+  var SUBH = xSubCountHTML(rows, ros);
   var now = Date.now(), L = live.map(function (r) { return { num: Number(r.num), name: r.name, v: r.val || {} }; }).filter(function (x) { return x.v.at && now - x.v.at < 15 * 60000; })
     .sort(function (a, b) { return a.num - b.num; });
-  if (!L.length) return '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>학생이 실전 모드에서 답을 고르기 시작하면 여기에 나와요 (15초마다 갱신)</small></h3></div>';
+  if (!L.length) return SUBH + '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>학생이 실전 모드에서 답을 고르기 시작하면 여기에 나와요 (15초마다 갱신)</small></h3></div>';
   var ago = function (t) { var s = Math.max(0, Math.round((now - t) / 1000)); return s < 60 ? s + '초 전' : Math.round(s / 60) + '분 전'; };
   var mins = function (t) { return Math.max(0, Math.floor((now - t) / 60000)); };
   var doing = L.filter(function (x) { return !x.v.sub; }), done = L.filter(function (x) { return x.v.sub; });
-  var h = '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>푸는 중 ' + doing.length + '명 · 방금 제출 ' + done.length + '명 · 15초마다 갱신</small></h3><div class="xlv">';
+  var h = SUBH + '<div class="tcard"><h3>⏱ 실전 진행 상황 <small>푸는 중 ' + doing.length + '명 · 방금 제출 ' + done.length + '명 · 15초마다 갱신</small></h3><div class="xlv">';
   L.forEach(function (x) { var v = x.v, p = v.tot ? Math.round(v.n / v.tot * 100) : 0, idle = now - v.at > 3 * 60000;
     h += '<div class="xlvc ' + (v.sub ? 'sub' : idle ? 'idle' : '') + '"><div class="nm"><b>' + x.num + '번</b> ' + esc(x.name || '') + ' <span class="run">' + (v.run || 1) + '회째</span></div>' +
       (v.sub ? '<div class="st">✅ 제출 · <b>' + (v.sc != null ? v.sc + '점' : '') + '</b></div>'
@@ -1417,6 +1418,20 @@ function xLiveHTML(live, rows, ros) {
       '<div class="tiny">' + (idle && !v.sub ? '⏸ 멈춤 ' : '') + ago(v.at) + '</div></div>'; });
   h += '</div><p class="tiny">‘○회째’는 이번이 몇 번째 실전 풀이인지, ‘지금 ○번’은 마지막으로 답을 고른 문항 번호예요. 3분 넘게 움직임이 없으면 회색으로 보여요.</p>';
   return h + '<style>.xlv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:6px 0}.xlvc{border:1.5px solid #c7d2fe;border-radius:10px;padding:7px 9px;background:#f8faff}.xlvc.sub{border-color:#86efac;background:#f0fdf4}.xlvc.idle{opacity:.55}.xlvc .nm{font-size:14px}.xlvc .run{font-size:11.5px;background:#1f3a5f;color:#fff;border-radius:999px;padding:0 7px;margin-left:2px}.xlvc .bar{height:7px;background:#e5e7eb;border-radius:9px;margin:5px 0 3px;overflow:hidden}.xlvc .bar i{display:block;height:100%;background:#4f46e5}.xlvc .st{font-size:13px}</style></div>';
+}
+
+/* ── 실전 제출 현황: 지금까지 실전을 한 번이라도 제출한 학생 수(시트 기록 기준) ── */
+function xSubCountHTML(rows, ros) {
+  var K = (typeof XU !== 'undefined' ? XU.k : 'final'), subs = {}, tot = 0, sc = [];
+  (rows || []).forEach(function (r) { if (!r || r.key !== K || !r.val) return; var xf = r.val.xfull || {}; if (xf.n) { subs[Number(r.num)] = { name: r.name, n: xf.n, first: xf.first, best: xf.best }; tot += xf.n; if (xf.first != null) sc.push(xf.first); } });
+  var nums = Object.keys(subs).map(Number).sort(function (a, b) { return a - b; }), N = nums.length, R = (ros || []).length;
+  var not = (ros || []).filter(function (x) { return !subs[Number(x.num)]; }).map(function (x) { return x.num + '번'; });
+  var avg = sc.length ? Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) : null;
+  return '<div class="tcard xsubc"><div class="big"><span class="lab">📮 실전 제출</span> <b>' + N + '</b>명' + (R ? ' <span class="of">/ ' + R + '명</span>' : '') +
+    (R ? '<span class="pbar"><i style="width:' + Math.round(N / R * 100) + '%"></i></span>' : '') +
+    '<span class="more">제출 횟수 합 ' + tot + '회' + (avg != null ? ' · 첫 제출 평균 <b>' + avg + '점</b>' : '') + '</span></div>' +
+    (R && not.length && N ? '<div class="tiny">아직 제출 안 함 ' + not.length + '명: ' + not.join(', ') + '</div>' : '') +
+    '<style>.xsubc .big{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}.xsubc .big b{font-size:30px;color:#0f766e}.xsubc .lab{font-weight:800}.xsubc .of{color:#6b7280}.xsubc .pbar{flex:1;min-width:120px;max-width:320px;height:10px;background:#e5e7eb;border-radius:9px;overflow:hidden}.xsubc .pbar i{display:block;height:100%;background:#0f766e}.xsubc .more{font-size:14px;color:#374151}</style></div>';
 }
 window.XPRAC = {
   open: exmOpen, close: exmClose, teacherHTML: xTeacherHTML,
