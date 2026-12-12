@@ -78,10 +78,19 @@ body.clean .foot,body.clean .band{color:#6b7280}
 .bar .msg.bad{color:#c0392b;font-weight:700}
 .page.over{outline:3px solid #c0392b}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;break-after:page}.page.over{outline:0}}
+
+/* 빈칸 누르기(모음 화면용 덧붙임) */
+.q{cursor:pointer;white-space:nowrap;border-radius:3px;box-shadow:inset 0 -2px 0 #999;background:rgba(0,0,0,.07);transition:background .15s}
+.q:not(.on),.q:not(.on) *{color:transparent !important}
+span.q:not(.on).hl{background:rgba(0,0,0,.07)}
+.q.on{background:rgba(255,222,70,.38);box-shadow:none}
+td.q{white-space:normal;box-shadow:inset 0 0 0 1px #bbb}
+.bar .ghost{background:#fff;color:#2f6fd0}
+@media print{.q,.q.on{background:none;box-shadow:inset 0 -1.5px 0 #777;cursor:auto}}
 </style>
 </head>
 <body class="hand">
-<div class="bar"><button type="button" onclick="print()">PDF로 저장</button><span class="msg" id="msg">인쇄 창에서 대상을 「PDF로 저장」, 여백을 「없음」으로 고릅니다.</span></div>
+<div class="bar"><button type="button" onclick="print()">PDF로 저장</button><button type="button" onclick="print()">인쇄</button><button type="button" class="ghost" onclick="qAll(false)">모두 가리기</button><button type="button" class="ghost" onclick="qAll(true)">모두 보기</button><span class="msg" id="qcount"></span><span class="msg" id="msg">빈칸을 누르면 답이 보여요. 인쇄·PDF는 지금 화면 그대로(여백 「없음」) 나와요.</span></div>
 
 <section class="page" data-no="1">
   <div class="band"><span>Ⅶ. 태양계 · 2. 지구와 달의 운동</span><span>01</span></div>
@@ -89,16 +98,16 @@ body.clean .foot,body.clean .band{color:#6b7280}
   <div class="cols">
 <div class="sec">
 <h2><span>1. 지구의 자전과 별의 일주 운동</span></h2>
-<p>지구의 자전 = 지구가 자전축을 중심으로 하루에 한 바퀴씩 <span class="r">서 → 동</span>으로 회전하는 운동</p>
-<p>별의 일주 운동 = <span class="hl">별들이 하루에 한 바퀴씩 도는 것처럼 보이는 겉보기 운동</span>, 방향은 <span class="b">동 → 서</span></p>
-<p class="key">지구가 자전하기 때문에 별이 움직이는 것처럼 보인다!</p>
+<p>지구의 <span class="q">자전</span> = 지구가 <span class="q">자전</span>축을 중심으로 하루에 한 바퀴씩 <span class="r q">서 → 동</span>으로 회전하는 운동</p>
+<p>별의 <span class="q">일주 운동</span> = <span class="hl">별들이 하루에 한 바퀴씩 도는 것처럼 보이는 겉보기 운동</span>, 방향은 <span class="b q">동 → 서</span></p>
+<p class="key">지구가 <span class="q">자전</span>하기 때문에 별이 움직이는 것처럼 보인다!</p>
 <h3>북쪽 하늘</h3>
-<p>별들이 북극성을 중심으로 <span class="b">시계 반대 방향</span>으로, 한 시간에 15°씩 도는 것처럼 보인다.</p>
+<p>별들이 <span class="q">북극성</span>을 중심으로 <span class="b q">시계 반대 방향</span>으로, 한 시간에 <span class="q">15°</span>씩 도는 것처럼 보인다.</p>
 <div class="fig"><svg viewBox="0 0 300 156">
 <circle cx="120" cy="132" r="3.5" fill="#222"/><text x="120" y="149" font-size="12.5" fill="#222" text-anchor="middle">북극성</text><path d="M120 132 L208.9 108.2" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3"/><circle cx="216.2" cy="120.2" r="2.2" fill="#555"/><circle cx="210.0" cy="112.5" r="2.2" fill="#555"/><circle cx="207.7" cy="103.8" r="2.2" fill="#555"/><circle cx="209.2" cy="94.1" r="2.2" fill="#555"/><text x="230.1" y="106.5" font-size="12.5" fill="#222" text-anchor="middle">20시</text><path d="M120 132 L185.1 66.9" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3"/><circle cx="197.4" cy="73.7" r="2.2" fill="#555"/><circle cx="188.2" cy="70.1" r="2.2" fill="#555"/><circle cx="181.9" cy="63.8" r="2.2" fill="#555"/><circle cx="178.3" cy="54.6" r="2.2" fill="#555"/><text x="200.6" y="55.4" font-size="12.5" fill="#222" text-anchor="middle">22시</text><path d="M120 132 L143.8 43.1" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3"/><circle cx="157.9" cy="42.8" r="2.2" fill="#555"/><circle cx="148.2" cy="44.3" r="2.2" fill="#555"/><circle cx="139.5" cy="42.0" r="2.2" fill="#555"/><circle cx="131.8" cy="35.8" r="2.2" fill="#555"/><text x="149.5" y="25.9" font-size="12.5" fill="#222" text-anchor="middle">24시</text><path d="M158.3 120.3 A40 40 0 0 0 149.3 104.7" fill="none" stroke="#2f6fd0" stroke-width="1.8"/><path d="M149.3 104.7 L156.6 107.5 L151.5 112.2 z" fill="#2f6fd0"/><path d="M147.3 102.7 A40 40 0 0 0 131.7 93.7" fill="none" stroke="#2f6fd0" stroke-width="1.8"/><path d="M131.7 93.7 L139.4 92.4 L137.4 99.1 z" fill="#2f6fd0"/><text x="170" y="112" font-size="12.5" fill="#2f6fd0" text-anchor="start">30°</text><text x="150" y="86" font-size="12.5" fill="#2f6fd0" text-anchor="start">30°</text><text x="8" y="22" font-size="12.5" fill="#2f6fd0" text-anchor="start">2시간에 30°</text><text x="8" y="39" font-size="12.5" fill="#2f6fd0" text-anchor="start">시계 반대 방향</text>
 </svg><p class="cap">북쪽 하늘에서 2시간 간격으로 본 북두칠성</p></div>
-<div class="box"><p><b>움직인 각도로 시간 구하기</b></p><p>하루(24시간)에 한 바퀴(360°) → 1시간에 15°<br><b>예)</b> 45° 움직였다면 45 ÷ 15 = 3시간<br>시계 반대 방향으로 더 돌아간 쪽이 나중 위치</p></div>
-<p class="star">일주 운동은 별뿐 아니라 태양, 달 등 모든 천체에서 일어난다.</p>
+<div class="box"><p><b>움직인 각도로 시간 구하기</b></p><p>하루(24시간)에 한 바퀴(360°) → 1시간에 <span class="q">15°</span><br><b>예)</b> <span class="q">45°</span> 움직였다면 45 ÷ 15 = <span class="q">3시간</span><br><span class="q">시계 반대 방향</span>으로 더 돌아간 쪽이 나중 위치</p></div>
+<p class="star"><span class="q">일주 운동</span>은 별뿐 아니라 태양, 달 등 모든 천체에서 일어난다.</p>
 </div>
 
 <div class="sec">
@@ -109,14 +118,14 @@ body.clean .foot,body.clean .band{color:#6b7280}
 <table class="cmp">
   <thead><tr><th>하늘</th><th>별의 움직임</th></tr></thead>
   <tbody>
-    <tr><td>동쪽</td><td>오른쪽으로 비스듬히 떠오른다</td></tr>
-    <tr><td>남쪽</td><td>지평선과 거의 나란하게 동쪽에서 서쪽으로 이동한다</td></tr>
-    <tr><td>서쪽</td><td>오른쪽으로 비스듬히 진다</td></tr>
-    <tr><td>북쪽</td><td>북극성을 중심으로 시계 반대 방향으로 회전한다</td></tr>
+    <tr><td>동쪽</td><td><span class="q">오른쪽</span>으로 비스듬히 떠오른다</td></tr>
+    <tr><td>남쪽</td><td>지평선과 거의 나란하게 <span class="q">동쪽에서 서쪽</span>으로 이동한다</td></tr>
+    <tr><td>서쪽</td><td><span class="q">오른쪽</span>으로 비스듬히 진다</td></tr>
+    <tr><td>북쪽</td><td><span class="q">북극성</span>을 중심으로 <span class="q">시계 반대 방향</span>으로 회전한다</td></tr>
   </tbody>
 </table>
-<p class="g">방향 찾기: 북쪽을 보고 서면 오른쪽이 동쪽, 남쪽을 보고 서면 오른쪽이 서쪽</p>
-<div class="box"><p><b>까닭 쓰기</b></p><p>지구가 서쪽에서 동쪽으로 자전하기 때문에 별이 동쪽에서 서쪽으로(북쪽 하늘에서는 시계 반대 방향으로) 움직이는 것처럼 보인다.</p></div>
+<p class="g">방향 찾기: 북쪽을 보고 서면 <span class="q">오른쪽</span>이 동쪽, 남쪽을 보고 서면 오른쪽이 서쪽</p>
+<div class="box"><p><b class="q">까닭 쓰기</b></p><p>지구가 <span class="q">서쪽에서 동쪽</span>으로 자전하기 때문에 별이 <span class="q">동쪽에서 서쪽</span>으로(북쪽 하늘에서는 시계 반대 방향으로) 움직이는 것처럼 보인다.</p></div>
 </div>
   </div>
   <div class="foot"><span>중1 과학 · 지구와 달의 운동</span><span>1 / 4</span></div>
@@ -128,8 +137,8 @@ body.clean .foot,body.clean .band{color:#6b7280}
   <div class="cols">
 <div class="sec">
 <h2><span>3. 지구의 공전과 태양의 연주 운동</span></h2>
-<p>지구의 공전 = 지구가 태양을 중심으로 1년에 한 바퀴씩 <span class="r">서 → 동</span>으로 회전하는 운동</p>
-<p>태양의 연주 운동 = <span class="hl">태양이 별자리 사이를 이동하여 1년 후 처음 위치로 되돌아오는 것처럼 보이는 겉보기 운동</span>, 방향은 <span class="b">서 → 동</span></p>
+<p>지구의 <span class="q">공전</span> = 지구가 태양을 중심으로 1년에 한 바퀴씩 <span class="r q">서 → 동</span>으로 회전하는 운동</p>
+<p>태양의 <span class="q">연주 운동</span> = <span class="hl">태양이 별자리 사이를 이동하여 1년 후 처음 위치로 되돌아오는 것처럼 보이는 겉보기 운동</span>, 방향은 <span class="b q">서 → 동</span></p>
 <table class="cmp">
   <thead><tr><th>기준</th><th>보이는 움직임</th></tr></thead>
   <tbody>
@@ -137,30 +146,30 @@ body.clean .foot,body.clean .band{color:#6b7280}
     <tr><td>별자리를 기준으로 한 태양</td><td>매일 조금씩 서 → 동</td></tr>
   </tbody>
 </table>
-<p class="star">둘 다 지구가 공전하기 때문에 나타나는 겉보기 운동이다.</p>
+<p class="star">둘 다 지구가 <span class="q">공전</span>하기 때문에 나타나는 겉보기 운동이다.</p>
 <table class="cmp">
   <thead><tr><th></th><th>자전</th><th>공전</th></tr></thead>
   <tbody>
     <tr><td>걸리는 시간</td><td>하루에 한 바퀴</td><td>1년에 한 바퀴</td></tr>
-    <tr><td>방향</td><td class="r">서 → 동</td><td class="r">서 → 동</td></tr>
-    <tr><td>겉보기 운동</td><td class="b">별의 일주 운동<br>(동 → 서)</td><td class="b">태양의 연주 운동<br>(서 → 동)</td></tr>
+    <tr><td>방향</td><td class="r q">서 → 동</td><td class="r q">서 → 동</td></tr>
+    <tr><td>겉보기 운동</td><td class="b">별의 <span class="q">일주 운동</span><br>(동 → 서)</td><td class="b">태양의 <span class="q">연주 운동</span><br>(서 → 동)</td></tr>
   </tbody>
 </table>
 </div>
 
 <div class="sec">
 <h2><span>4. 황도 12궁과 계절별 별자리</span></h2>
-<p>황도 = 태양이 연주 운동하면서 별자리 사이로 지나가는 길<br>황도 12궁 = 황도 부근에 있는 12개의 대표적인 별자리</p>
+<p><span class="q">황도</span> = 태양이 <span class="q">연주 운동</span>하면서 별자리 사이로 지나가는 길<br><span class="q">황도</span> 12궁 = <span class="q">황도</span> 부근에 있는 12개의 대표적인 별자리</p>
 <div class="fig"><svg viewBox="0 0 300 264">
 <circle cx="150" cy="128" r="82" fill="none" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3"/><circle cx="150" cy="128" r="44" fill="none" stroke="#555" stroke-width="1.2"/><text x="202.0" y="218.1" font-size="12.5" fill="#222" text-anchor="middle">궁수</text><text x="202.0" y="231.1" font-size="11" fill="#555" text-anchor="middle">1월</text><text x="240.1" y="180.0" font-size="12.5" fill="#222" text-anchor="middle">염소</text><text x="240.1" y="193.0" font-size="11" fill="#555" text-anchor="middle">2월</text><text x="254.0" y="128.0" font-size="12.5" fill="#2f6fd0" text-anchor="middle">물병</text><text x="254.0" y="141.0" font-size="11" fill="#555" text-anchor="middle">3월</text><text x="240.1" y="76.0" font-size="12.5" fill="#222" text-anchor="middle">물고기</text><text x="240.1" y="89.0" font-size="11" fill="#555" text-anchor="middle">4월</text><text x="202.0" y="37.9" font-size="12.5" fill="#222" text-anchor="middle">양</text><text x="202.0" y="50.9" font-size="11" fill="#555" text-anchor="middle">5월</text><text x="150.0" y="24.0" font-size="12.5" fill="#222" text-anchor="middle">황소</text><text x="150.0" y="37.0" font-size="11" fill="#555" text-anchor="middle">6월</text><text x="98.0" y="37.9" font-size="12.5" fill="#222" text-anchor="middle">쌍둥이</text><text x="98.0" y="50.9" font-size="11" fill="#555" text-anchor="middle">7월</text><text x="59.9" y="76.0" font-size="12.5" fill="#222" text-anchor="middle">게</text><text x="59.9" y="89.0" font-size="11" fill="#555" text-anchor="middle">8월</text><text x="46.0" y="128.0" font-size="12.5" fill="#2f6fd0" text-anchor="middle">사자</text><text x="46.0" y="141.0" font-size="11" fill="#555" text-anchor="middle">9월</text><text x="59.9" y="180.0" font-size="12.5" fill="#222" text-anchor="middle">처녀</text><text x="59.9" y="193.0" font-size="11" fill="#555" text-anchor="middle">10월</text><text x="98.0" y="218.1" font-size="12.5" fill="#222" text-anchor="middle">천칭</text><text x="98.0" y="231.1" font-size="11" fill="#555" text-anchor="middle">11월</text><text x="150.0" y="232.0" font-size="12.5" fill="#222" text-anchor="middle">전갈</text><text x="150.0" y="245.0" font-size="11" fill="#555" text-anchor="middle">12월</text><path d="M194 128 L72 128" stroke="#2f6fd0" stroke-width="1.2" stroke-dasharray="4 3"/><path d="M202.0 128.0 L222.0 128.0" stroke="#555" stroke-width="1.2" fill="none"/><path d="M228.0 128.0 L222.0 131.0 L222.0 125.0 z" fill="#555"/><circle cx="150" cy="128" r="10" fill="#e8a33d" stroke="#555" stroke-width="1"/><text x="150" y="113" font-size="12" fill="#222" text-anchor="middle">태양</text><circle cx="194" cy="128" r="6" fill="#e8f0fc" stroke="#222" stroke-width="1.3"/><text x="196" y="148" font-size="11.5" fill="#222" text-anchor="middle">지구</text><text x="196" y="160" font-size="11" fill="#555" text-anchor="middle">(9월)</text><path d="M191.3 113.0 A44 44 0 0 0 165.0 86.7" fill="none" stroke="#d64541" stroke-width="2"/><path d="M165.0 86.7 L173.9 85.6 L171.2 93.1 z" fill="#d64541"/><text x="294" y="14" font-size="12" fill="#d64541" text-anchor="end">빨강: 지구의 공전</text><path d="M135.8 47.2 A82 82 0 0 0 87.2 75.3" fill="none" stroke="#2f6fd0" stroke-width="2"/><path d="M87.2 75.3 L89.3 66.6 L95.4 71.7 z" fill="#2f6fd0"/><text x="6" y="14" font-size="12" fill="#2f6fd0" text-anchor="start">파랑: 태양의 연주 운동</text>
 </svg><p class="cap">별자리 아래 숫자 = 태양이 그 별자리 쪽에 보이는 달</p></div>
 <ul>
 <li>태양 쪽에 있는 별자리: 태양과 함께 뜨고 지므로 볼 수 없다.</li>
-<li>태양 반대쪽에 있는 별자리: 한밤중에 남쪽 하늘에서 볼 수 있다.</li>
+<li>태양 <span class="q">반대쪽</span>에 있는 별자리: 한밤중에 남쪽 하늘에서 볼 수 있다.</li>
 </ul>
-<div class="box"><p><b>예)</b> 9월: 태양은 사자자리 쪽 → 한밤중 남쪽 하늘에는 반대쪽의 물병자리<br>3월: 태양은 물병자리 쪽 → 한밤중 남쪽 하늘에는 사자자리</p></div>
-<p>태양은 사자자리(9월) → 처녀자리(10월) → 천칭자리(11월) 쪽으로 이동하는 것처럼 보인다.</p>
-<p class="key">한밤중 남쪽 하늘 = 태양 반대쪽 별자리!</p>
+<div class="box"><p><b>예)</b> 9월: 태양은 <span class="q">사자자리</span> 쪽 → 한밤중 남쪽 하늘에는 <span class="q">반대쪽</span>의 물병자리<br>3월: 태양은 <span class="q">물병자리</span> 쪽 → 한밤중 남쪽 하늘에는 <span class="q">사자자리</span></p></div>
+<p>태양은 <span class="q">사자자리</span>(9월) → 처녀자리(10월) → 천칭자리(11월) 쪽으로 이동하는 것처럼 보인다.</p>
+<p class="key">한밤중 남쪽 하늘 = 태양 <span class="q">반대쪽</span> 별자리!</p>
 </div>
   </div>
   <div class="foot"><span>중1 과학 · 지구와 달의 운동</span><span>2 / 4</span></div>
@@ -172,7 +181,7 @@ body.clean .foot,body.clean .band{color:#6b7280}
   <div class="cols">
 <div class="sec">
 <h2><span>5. 달의 위상 변화</span></h2>
-<p>달은 스스로 빛을 내지 못하고 햇빛을 반사하여 밝게 보인다. 달이 지구 주위를 공전하므로 지구에서 볼 때 햇빛이 비치는 부분이 달라진다.</p>
+<p>달은 스스로 빛을 내지 못하고 <span class="q">햇빛을 반사</span>하여 밝게 보인다. 달이 지구 주위를 <span class="q">공전</span>하므로 지구에서 볼 때 햇빛이 비치는 부분이 달라진다.</p>
 <div class="fig"><svg viewBox="0 0 300 204">
 <circle cx="128" cy="102" r="56" fill="none" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3"/><circle cx="128" cy="102" r="12" fill="#e8f0fc" stroke="#222" stroke-width="1.3"/><text x="128" y="106" font-size="11" fill="#222" text-anchor="middle">지구</text><circle cx="184.0" cy="102.0" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M184.0 93.0 A9 9 0 0 1 184.0 111.0 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="167.6" cy="62.4" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M167.6 53.4 A9 9 0 0 1 167.6 71.4 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="128.0" cy="46.0" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M128.0 37.0 A9 9 0 0 1 128.0 55.0 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="88.4" cy="62.4" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M88.4 53.4 A9 9 0 0 1 88.4 71.4 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="72.0" cy="102.0" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M72.0 93.0 A9 9 0 0 1 72.0 111.0 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="88.4" cy="141.6" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M88.4 132.6 A9 9 0 0 1 88.4 150.6 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="128.0" cy="158.0" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M128.0 149.0 A9 9 0 0 1 128.0 167.0 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="167.6" cy="141.6" r="9" fill="#555" stroke="#222" stroke-width="1"/><path d="M167.6 132.6 A9 9 0 0 1 167.6 150.6 z" fill="#ffe99a" stroke="#222" stroke-width="1"/><path d="M192.9 75.8 A70 70 0 0 0 149.6 35.4" fill="none" stroke="#d64541" stroke-width="1.6"/><path d="M149.6 35.4 L157.4 34.3 L155.2 40.9 z" fill="#d64541"/><path d="M101.8 37.1 A70 70 0 0 0 61.4 80.4" fill="none" stroke="#d64541" stroke-width="1.6"/><path d="M61.4 80.4 L60.3 72.6 L66.9 74.8 z" fill="#d64541"/><path d="M63.1 128.2 A70 70 0 0 0 106.4 168.6" fill="none" stroke="#d64541" stroke-width="1.6"/><path d="M106.4 168.6 L98.6 169.7 L100.8 163.1 z" fill="#d64541"/><path d="M154.2 166.9 A70 70 0 0 0 194.6 123.6" fill="none" stroke="#d64541" stroke-width="1.6"/><path d="M194.6 123.6 L195.7 131.4 L189.1 129.2 z" fill="#d64541"/><text x="198" y="124" font-size="13" fill="#222" text-anchor="start">삭</text><text x="128" y="22" font-size="13" fill="#222" text-anchor="middle">상현</text><text x="58" y="124" font-size="13" fill="#222" text-anchor="end">망</text><text x="128" y="192" font-size="13" fill="#222" text-anchor="middle">하현</text><path d="M292.0 40.0 L271.0 40.0" stroke="#e8a33d" stroke-width="2.4" fill="none"/><path d="M262.0 40.0 L271.0 35.5 L271.0 44.5 z" fill="#e8a33d"/><path d="M292.0 71.0 L271.0 71.0" stroke="#e8a33d" stroke-width="2.4" fill="none"/><path d="M262.0 71.0 L271.0 66.5 L271.0 75.5 z" fill="#e8a33d"/><path d="M292.0 102.0 L271.0 102.0" stroke="#e8a33d" stroke-width="2.4" fill="none"/><path d="M262.0 102.0 L271.0 97.5 L271.0 106.5 z" fill="#e8a33d"/><path d="M292.0 133.0 L271.0 133.0" stroke="#e8a33d" stroke-width="2.4" fill="none"/><path d="M262.0 133.0 L271.0 128.5 L271.0 137.5 z" fill="#e8a33d"/><path d="M292.0 164.0 L271.0 164.0" stroke="#e8a33d" stroke-width="2.4" fill="none"/><path d="M262.0 164.0 L271.0 159.5 L271.0 168.5 z" fill="#e8a33d"/><text x="277" y="20" font-size="12.5" fill="#222" text-anchor="middle">햇빛</text><text x="22" y="24" font-size="12" fill="#d64541" text-anchor="start">달의 공전</text><text x="22" y="39" font-size="11" fill="#d64541" text-anchor="start">(시계 반대)</text>
 </svg><p class="cap">우주에서 본 모습: 달은 늘 햇빛을 받는 쪽 절반이 밝다</p></div>
@@ -182,13 +191,13 @@ body.clean .foot,body.clean .band{color:#6b7280}
 <table class="cmp">
   <thead><tr><th>위상</th><th>음력</th><th>모양</th></tr></thead>
   <tbody>
-    <tr><td>삭</td><td>1일경</td><td>보이지 않는다</td></tr>
-    <tr><td>상현</td><td>7~8일경</td><td>오른쪽이 둥근 반달</td></tr>
-    <tr><td>망</td><td>15일경</td><td>둥근 보름달</td></tr>
-    <tr><td>하현</td><td>22~23일경</td><td>왼쪽이 둥근 반달</td></tr>
+    <tr><td>삭</td><td><span class="q">1일경</span></td><td>보이지 않는다</td></tr>
+    <tr><td>상현</td><td><span class="q">7~8일경</span></td><td><span class="q">오른쪽</span>이 둥근 반달</td></tr>
+    <tr><td>망</td><td><span class="q">15일경</span></td><td>둥근 보름달</td></tr>
+    <tr><td>하현</td><td><span class="q">22~23일경</span></td><td><span class="q">왼쪽</span>이 둥근 반달</td></tr>
   </tbody>
 </table>
-<p class="star">삭에서 망까지는 밝은 부분이 점점 커지고, 망에서 삭까지는 점점 작아진다.</p>
+<p class="star"><span class="q">삭</span>에서 <span class="q">망</span>까지는 밝은 부분이 점점 커지고, 망에서 삭까지는 점점 작아진다.</p>
 </div>
 
 <div class="sec">
@@ -198,21 +207,21 @@ body.clean .foot,body.clean .band{color:#6b7280}
 <path d="M30 40 L170 55 L242 62 M30 84 L170 69 L242 62" stroke="#555" stroke-width="1" fill="none"/><path d="M30 84 L170 55 L244 40 M30 40 L170 69 L244 84" stroke="#a0a0a0" stroke-width="1" stroke-dasharray="3 3" fill="none"/><circle cx="30" cy="62" r="22" fill="#e8a33d" stroke="#555" stroke-width="1"/><circle cx="170" cy="62" r="7" fill="#555" stroke="#222" stroke-width="1"/><circle cx="262" cy="62" r="26" fill="#e8f0fc" stroke="#222" stroke-width="1.3"/><circle cx="238" cy="62" r="3" fill="#222"/><text x="30" y="104" font-size="12.5" fill="#222" text-anchor="middle">태양</text><text x="170" y="46" font-size="12.5" fill="#222" text-anchor="middle">달</text><text x="266" y="104" font-size="12.5" fill="#222" text-anchor="middle">지구</text><text x="196" y="20" font-size="12" fill="#555" text-anchor="middle">부분 일식을 보는 지역</text><path d="M226 24 L240 46" stroke="#555" stroke-width="1"/><text x="150" y="124" font-size="12" fill="#222" text-anchor="middle">개기 일식을 보는 지역(가운데 점)</text><path d="M222 112 L236 66" stroke="#555" stroke-width="1"/>
 </svg><p class="cap">태양 – 달 – 지구 순(삭) · 크기와 거리는 실제와 다름</p></div>
 <ul>
-<li>달의 그림자가 생기는 지역에서만 볼 수 있다.</li>
-<li>태양의 오른쪽부터 가려지고, 오른쪽부터 다시 보인다.</li>
+<li>달의 <span class="q">그림자</span>가 생기는 지역에서만 볼 수 있다.</li>
+<li>태양의 <span class="q">오른쪽</span>부터 가려지고, <span class="q">오른쪽</span>부터 다시 보인다.</li>
 </ul>
 </div>
 
 <div class="sec">
 <h2><span>7. 월식</span></h2>
-<p>월식 = 달이 지구의 그림자 속에 들어가 일부 또는 전체가 보이지 않는 현상</p>
+<p>월식 = 달이 지구의 <span class="q">그림자</span> 속에 들어가 일부 또는 전체가 보이지 않는 현상</p>
 <div class="fig"><svg viewBox="0 0 300 122">
 <polygon points="126,48 290,56 290,78 126,86" fill="#c9c9c9"/><circle cx="28" cy="67" r="20" fill="#e8a33d" stroke="#555" stroke-width="1"/><circle cx="126" cy="67" r="19" fill="#e8f0fc" stroke="#222" stroke-width="1.3"/><text x="28" y="104" font-size="12.5" fill="#222" text-anchor="middle">태양</text><text x="126" y="104" font-size="12.5" fill="#222" text-anchor="middle">지구</text><text x="156" y="71" font-size="11.5" fill="#222" text-anchor="start">그림자</text><circle cx="222" cy="26" r="7" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="222" cy="52" r="7" fill="#ffe99a" stroke="#222" stroke-width="1"/><text x="234" y="56" font-size="12" fill="#222" text-anchor="start">부분 월식</text><circle cx="222" cy="67" r="7" fill="#ffe99a" stroke="#222" stroke-width="1"/><text x="234" y="71" font-size="12" fill="#222" text-anchor="start">개기 월식</text><circle cx="222" cy="82" r="7" fill="#ffe99a" stroke="#222" stroke-width="1"/><text x="234" y="86" font-size="12" fill="#222" text-anchor="start">부분 월식</text><circle cx="222" cy="110" r="7" fill="#ffe99a" stroke="#222" stroke-width="1"/><path d="M206.0 112.0 L206.0 33.0" stroke="#d64541" stroke-width="1.6" fill="none"/><path d="M206.0 26.0 L209.5 33.0 L202.5 33.0 z" fill="#d64541"/><text x="200" y="20" font-size="11.5" fill="#d64541" text-anchor="end">달의 공전</text>
 </svg><p class="cap">태양 – 지구 – 달 순(망) · 크기와 거리는 실제와 다름</p></div>
 <ul>
-<li>부분 월식: 달의 일부가 지구 그림자 속에 들어간다.</li>
-<li>개기 월식: 달이 지구 그림자 속에 완전히 들어간다. 이때 달은 <span class="hl">붉게 보인다</span>.</li>
-<li>달의 왼쪽부터 어두워지고, 왼쪽부터 다시 밝아진다.</li>
+<li>부분 월식: 달의 일부가 지구 <span class="q">그림자</span> 속에 들어간다.</li>
+<li>개기 월식: 달이 지구 그림자 속에 완전히 들어간다. 이때 달은 <span class="hl q">붉게 보인다</span>.</li>
+<li>달의 <span class="q">왼쪽</span>부터 어두워지고, <span class="q">왼쪽</span>부터 다시 밝아진다.</li>
 </ul>
 <div class="fig"><svg viewBox="0 0 300 84">
 <clipPath id="mclip"><circle cx="226" cy="34" r="22"/></clipPath><circle cx="62" cy="34" r="22" fill="#e8a33d" stroke="#555" stroke-width="1"/><circle cx="88" cy="34" r="22" fill="#555" stroke="#222" stroke-width="1"/><path d="M128.0 34.0 L114.0 34.0" stroke="#555" stroke-width="1.4" fill="none"/><path d="M108.0 34.0 L114.0 31.0 L114.0 37.0 z" fill="#555"/><circle cx="226" cy="34" r="22" fill="#ffe99a" stroke="#222" stroke-width="1"/><circle cx="176" cy="34" r="40" fill="#c9c9c9" clip-path="url(#mclip)"/><circle cx="226" cy="34" r="22" fill="none" stroke="#222" stroke-width="1"/><text x="75" y="76" font-size="12.5" fill="#222" text-anchor="middle">일식: 오른쪽부터 가려진다</text><text x="226" y="76" font-size="12.5" fill="#222" text-anchor="middle">월식: 왼쪽부터 어두워진다</text>
@@ -230,21 +239,21 @@ body.clean .foot,body.clean .band{color:#6b7280}
 <h2><span>꼭 기억할 문장</span></h2>
 <h3>지구의 자전과 공전</h3>
 <ol class="points">
-<li>지구는 <span class="r">서쪽에서 동쪽</span>으로 자전하고, 별은 <span class="b">동쪽에서 서쪽</span>으로 일주 운동한다.</li>
-<li>북쪽 하늘의 별은 북극성을 중심으로 시계 반대 방향으로, 한 시간에 <span class="hl">15°</span>씩 돈다.</li>
-<li>동쪽 하늘의 별은 오른쪽으로 비스듬히 떠오르고, 서쪽 하늘의 별은 오른쪽으로 비스듬히 진다.</li>
-<li>남쪽 하늘의 별은 지평선과 거의 나란하게 동쪽에서 서쪽으로 이동한다.</li>
-<li>태양은 별자리 사이를 <span class="b">서쪽에서 동쪽</span>으로 연주 운동한다. 지구의 공전 때문이다.</li>
-<li>한밤중 남쪽 하늘에서는 태양 <span class="hl">반대쪽</span> 별자리가 보인다.</li>
+<li>지구는 <span class="r q">서쪽에서 동쪽</span>으로 <span class="q">자전</span>하고, 별은 <span class="b q">동쪽에서 서쪽</span>으로 <span class="q">일주 운동</span>한다.</li>
+<li>북쪽 하늘의 별은 <span class="q">북극성</span>을 중심으로 <span class="q">시계 반대 방향</span>으로, 한 시간에 <span class="hl q">15°</span>씩 돈다.</li>
+<li>동쪽 하늘의 별은 <span class="q">오른쪽</span>으로 비스듬히 떠오르고, 서쪽 하늘의 별은 <span class="q">오른쪽</span>으로 비스듬히 진다.</li>
+<li>남쪽 하늘의 별은 지평선과 거의 나란하게 <span class="q">동쪽에서 서쪽</span>으로 이동한다.</li>
+<li>태양은 별자리 사이를 <span class="b q">서쪽에서 동쪽</span>으로 <span class="q">연주 운동</span>한다. 지구의 <span class="q">공전</span> 때문이다.</li>
+<li>한밤중 남쪽 하늘에서는 태양 <span class="hl q">반대쪽</span> 별자리가 보인다.</li>
 </ol>
 <h3>달의 위상, 일식과 월식</h3>
 <ol class="points">
-<li>달이 지구 주위를 공전하기 때문에 달의 위상이 변한다.</li>
-<li>상현달은 오른쪽이 둥근 반달(음력 7~8일경), 하현달은 왼쪽이 둥근 반달(음력 22~23일경)이다.</li>
-<li>일식은 삭일 때, 월식은 망일 때 일어난다.</li>
-<li>일식은 달의 그림자가 생기는 지역에서만 볼 수 있다.</li>
-<li>일식은 오른쪽부터 가려지고, 월식은 왼쪽부터 어두워진다.</li>
-<li>개기 월식 때 달은 붉게 보인다.</li>
+<li>달이 지구 주위를 <span class="q">공전</span>하기 때문에 달의 위상이 변한다.</li>
+<li>상현달은 <span class="q">오른쪽</span>이 둥근 반달(음력 <span class="q">7~8일경</span>), 하현달은 왼쪽이 둥근 반달(음력 22~23일경)이다.</li>
+<li>일식은 <span class="q">삭</span>일 때, 월식은 <span class="q">망</span>일 때 일어난다.</li>
+<li>일식은 달의 <span class="q">그림자</span>가 생기는 지역에서만 볼 수 있다.</li>
+<li>일식은 오른쪽부터 가려지고, 월식은 <span class="q">왼쪽</span>부터 어두워진다.</li>
+<li>개기 월식 때 달은 <span class="q">붉게</span> 보인다.</li>
 </ol>
 </div>
 
@@ -253,29 +262,29 @@ body.clean .foot,body.clean .band{color:#6b7280}
 <table class="cmp">
   <thead><tr><th></th><th>실제 운동</th><th>겉보기 운동</th></tr></thead>
   <tbody>
-    <tr><td>하루</td><td class="r">지구의 자전<br>(서 → 동)</td><td class="b">별의 일주 운동<br>(동 → 서)</td></tr>
-    <tr><td>1년</td><td class="r">지구의 공전<br>(서 → 동)</td><td class="b">태양의 연주 운동<br>(서 → 동)</td></tr>
+    <tr><td>하루</td><td class="r">지구의 <span class="q">자전</span><br>(서 → 동)</td><td class="b">별의 <span class="q">일주 운동</span><br>(동 → 서)</td></tr>
+    <tr><td>1년</td><td class="r">지구의 <span class="q">공전</span><br>(서 → 동)</td><td class="b">태양의 <span class="q">연주 운동</span><br>(서 → 동)</td></tr>
   </tbody>
 </table>
 <table class="cmp">
   <thead><tr><th></th><th>일식</th><th>월식</th></tr></thead>
   <tbody>
-    <tr><td>가리는 것</td><td>달이 태양을 가린다</td><td>지구 그림자가 달을 가린다</td></tr>
-    <tr><td>놓이는 순서</td><td>태양 – 달 – 지구</td><td>태양 – 지구 – 달</td></tr>
-    <tr><td>달의 위상</td><td>삭</td><td>망</td></tr>
-    <tr><td>진행</td><td>오른쪽부터</td><td>왼쪽부터</td></tr>
-    <tr><td>개기일 때</td><td>태양이 완전히 가려진다</td><td>달이 붉게 보인다</td></tr>
+    <tr><td>가리는 것</td><td>달이 태양을 가린다</td><td>지구 <span class="q">그림자</span>가 달을 가린다</td></tr>
+    <tr><td>놓이는 순서</td><td><span class="q">태양 – 달 – 지구</span></td><td><span class="q">태양 – 지구 – 달</span></td></tr>
+    <tr><td>달의 위상</td><td><span class="q">삭</span></td><td><span class="q">망</span></td></tr>
+    <tr><td>진행</td><td>오른쪽부터</td><td><span class="q">왼쪽</span>부터</td></tr>
+    <tr><td>개기일 때</td><td>태양이 완전히 가려진다</td><td>달이 <span class="q">붉게</span> 보인다</td></tr>
   </tbody>
 </table>
 <table class="cmp">
   <thead><tr><th></th><th>상현달</th><th>하현달</th></tr></thead>
   <tbody>
-    <tr><td>모양</td><td>오른쪽이 둥근 반달</td><td>왼쪽이 둥근 반달</td></tr>
-    <tr><td>음력</td><td>7~8일경</td><td>22~23일경</td></tr>
-    <tr><td>다음 위상</td><td>망(보름달)</td><td>삭</td></tr>
+    <tr><td>모양</td><td>오른쪽이 둥근 반달</td><td><span class="q">왼쪽</span>이 둥근 반달</td></tr>
+    <tr><td>음력</td><td><span class="q">7~8일경</span></td><td><span class="q">22~23일경</span></td></tr>
+    <tr><td>다음 위상</td><td><span class="q">망</span>(보름달)</td><td><span class="q">삭</span></td></tr>
   </tbody>
 </table>
-<div class="box"><p><b>일주 운동 계산</b></p><p>1시간에 15° → 2시간에 30°, 3시간에 45°</p></div>
+<div class="box"><p><b class="q">일주 운동 계산</b></p><p>1시간에 <span class="q">15°</span> → 2시간에 <span class="q">30°</span>, 3시간에 45°</p></div>
 </div>
   </div>
   <div class="foot"><span>중1 과학 · 지구와 달의 운동</span><span>4 / 4</span></div>
@@ -325,6 +334,17 @@ function fitPages(){
 }
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(fitPages,60));
 addEventListener('beforeprint',fitPages);
+</script>
+
+<script>
+/* 빈칸 누르기: 누르면 답이 보이고, 다시 누르면 가려집니다. 인쇄하면 지금 화면 그대로 나옵니다. */
+(function(){
+  var qs=[].slice.call(document.querySelectorAll('.q'));
+  function count(){var n=qs.filter(function(e){return e.classList.contains('on')}).length;var c=document.getElementById('qcount');if(c)c.textContent='빈칸 '+n+' / '+qs.length;}
+  document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.q');if(!q)return;q.classList.toggle('on');count();});
+  window.qAll=function(on){qs.forEach(function(e){e.classList.toggle('on',on)});count();};
+  count();
+})();
 </script>
 </body>
 </html>
