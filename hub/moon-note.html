@@ -93,7 +93,7 @@ td.q{white-space:normal;box-shadow:inset 0 0 0 1px #bbb}
 </style>
 </head>
 <body class="hand">
-<div class="bar"><button type="button" onclick="print()">PDF로 저장</button><button type="button" onclick="print()">인쇄</button><button type="button" class="ghost" onclick="qAll(false)">모두 가리기</button><button type="button" class="ghost" onclick="qAll(true)">모두 보기</button><span class="msg" id="qcount"></span><span class="msg" id="msg">빈칸을 누르면 답이 보여요. 인쇄·PDF는 지금 화면 그대로(여백 「없음」) 나와요.</span></div>
+<div class="bar"><button type="button" onclick="print()">PDF로 저장</button><button type="button" onclick="print()">인쇄</button><button type="button" class="ghost" onclick="qAll(false)">모두 가리기</button><button type="button" class="ghost" onclick="qAll(true)">모두 보기</button><span class="msg" id="qcount"></span><span class="msg" id="msg">빈칸을 누르면 답이 보여요.</span></div>
 
 <section class="page" data-no="1">
   <div class="band"><span>Ⅶ. 태양계 · 2. 지구와 달의 운동</span><span>01</span></div>
@@ -340,12 +340,36 @@ addEventListener('beforeprint',fitPages);
 </script>
 
 <script>
-/* 빈칸 누르기: 누르면 답이 보이고, 다시 누르면 가려집니다. 인쇄하면 지금 화면 그대로 나옵니다. */
+/* 빈칸 누르기: 누르면 답이 보이고, 다시 누르면 가려집니다. 인쇄하면 지금 화면 그대로 나옵니다.
+   하나씩 직접 연 빈칸만 셉니다([모두 보기]는 세지 않음). 80% 이상 열면 완료.
+   모음 화면에서 로그인한 학생이면 진행을 선생님 화면으로 보냅니다(구글 시트 data 탭, 종류 note). */
 (function(){
-  var qs=[].slice.call(document.querySelectorAll('.q'));
-  function count(){var n=qs.filter(function(e){return e.classList.contains('on')}).length;var c=document.getElementById('qcount');if(c)c.textContent='빈칸 '+n+' / '+qs.length;}
-  document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.q');if(!q)return;q.classList.toggle('on');count();});
-  window.qAll=function(on){qs.forEach(function(e){e.classList.toggle('on',on)});count();};
+  var NOTE='moon',API='https://script.google.com/macros/s/AKfycbxbvXQSs2h9tIhctngXsC4tdaWXCe8lGf3iz2iLqOJQBaazbtuyjCnONKZuI2IJFWVUMg/exec';
+  var qs=[].slice.call(document.querySelectorAll('.q')),N=qs.length,NEED=Math.ceil(N*0.8);
+  function rd(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}}
+  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var me=rd('hub_me');if(!me||!me.cls||!me.num)me=null;
+  var SK='hub_note:'+(me?me.cls+'-'+me.num:'anon'),D=rd(SK)||{},S={};
+  ((D[NOTE]&&D[NOTE].o)||[]).forEach(function(i){if(i>=0&&i<N)S[i]=1;});
+  function mine(){return Object.keys(S).length;}
+  function count(){var n=mine(),c=document.getElementById('qcount');
+    if(c)c.textContent='직접 연 빈칸 '+n+' / '+N+(n>=NEED?' ✅ 완료':' (완료까지 '+(NEED-n)+'개)');}
+  function save(){var n=mine();D=rd(SK)||{};D[NOTE]={o:Object.keys(S).map(Number),n:n,N:N,d:n>=NEED?1:0,t:Date.now()};wr(SK,D);}
+  var timer=null,dirty=false,nameCache=null;
+  function payload(){var v={};['force','gas','moon'].forEach(function(k){var x=D[k];if(x)v[k]={n:x.n,N:x.N,d:x.d,t:x.t};});
+    return JSON.stringify({cls:me.cls,num:me.num,name:me.name||nameCache||'',key:'note',val:v});}
+  function send(keep){if(!me||!dirty)return;dirty=false;
+    try{fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload(),keepalive:!!keep}).then(function(r){return r.json();}).then(function(r){if(r&&r.error)dirty=true;}).catch(function(){dirty=true;});}catch(e){dirty=true;}}
+  function later(){dirty=true;clearTimeout(timer);timer=setTimeout(function(){send(false);},2500);}
+  document.addEventListener('click',function(e){var q=e.target.closest&&e.target.closest('.q');if(!q)return;
+    var on=q.classList.toggle('on');if(on){var i=qs.indexOf(q);if(!S[i]){S[i]=1;save();count();later();}}});
+  window.qAll=function(on){qs.forEach(function(e){e.classList.toggle('on',on);});};
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(timer);send(true);}});
+  addEventListener('pagehide',function(){clearTimeout(timer);send(true);});
+  var m=document.getElementById('msg');
+  if(me){if(m)m.textContent=me.cls+'반 '+me.num+'번 기록 중 · 빈칸을 하나씩 눌러 '+NEED+'개 이상 열면 완료예요.';
+    if(!me.name){try{fetch(API+'?roster=1').then(function(r){return r.json();}).then(function(r){var e=(((r&&r.roster)||{})[String(me.cls)]||[]).filter(function(x){return String(x.num)===String(me.num);})[0];if(e&&e.name)nameCache=e.name;}).catch(function(){});}catch(e){}}
+  }else if(m){m.innerHTML='빈칸을 누르면 답이 보여요. <a href="./">모음 화면</a>에서 로그인하고 오면 선생님께 기록이 전해져요.';}
   count();
 })();
 </script>
