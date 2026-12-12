@@ -79,6 +79,9 @@ body.clean .foot,body.clean .band{color:#6b7280}
 .page.over{outline:3px solid #c0392b}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;break-after:page}.page.over{outline:0}}
 
+/* 본문 글씨를 살짝 굵게 */
+body.hand .cols{-webkit-text-stroke:0.4px currentColor}
+body.hand .cols svg{-webkit-text-stroke:0}
 /* 빈칸 누르기(모음 화면용 덧붙임) */
 .q{cursor:pointer;white-space:nowrap;border-radius:3px;box-shadow:inset 0 -2px 0 #999;background:rgba(0,0,0,.07);transition:background .15s}
 .q:not(.on),.q:not(.on) *{color:transparent !important}
@@ -195,7 +198,7 @@ td.q{white-space:normal;box-shadow:inset 0 0 0 1px #bbb}
 <div class="fig"><svg viewBox="0 0 300 162">
 <rect x="25" y="78" width="50" height="46" fill="#e8f0fc"/><path d="M24 40 V124 H76 V40" fill="none" stroke="#555" stroke-width="1.4"/><path d="M50 22 V30" stroke="#555" stroke-width="1.2"/><rect x="42" y="30" width="16" height="32" fill="#fff" stroke="#222" stroke-width="1.4"/><rect x="33" y="6" width="34" height="16" rx="3" fill="#fff" stroke="#555" stroke-width="1.2"/><text x="50" y="18" font-size="12" fill="#222" text-anchor="middle">10 N</text><text x="50" y="141" font-size="12.5" fill="#2f6fd0" text-anchor="middle">부력 0</text><rect x="125" y="70" width="50" height="54" fill="#e8f0fc"/><path d="M124 40 V124 H176 V40" fill="none" stroke="#555" stroke-width="1.4"/><path d="M150 22 V62" stroke="#555" stroke-width="1.2"/><rect x="142" y="62" width="16" height="32" fill="#fff" stroke="#222" stroke-width="1.4"/><rect x="133" y="6" width="34" height="16" rx="3" fill="#fff" stroke="#555" stroke-width="1.2"/><text x="150" y="18" font-size="12" fill="#222" text-anchor="middle">8 N</text><text x="150" y="141" font-size="12.5" fill="#2f6fd0" text-anchor="middle">부력 2 N</text><rect x="225" y="62" width="50" height="62" fill="#e8f0fc"/><path d="M224 40 V124 H276 V40" fill="none" stroke="#555" stroke-width="1.4"/><path d="M250 22 V78" stroke="#555" stroke-width="1.2"/><rect x="242" y="78" width="16" height="32" fill="#fff" stroke="#222" stroke-width="1.4"/><rect x="233" y="6" width="34" height="16" rx="3" fill="#fff" stroke="#555" stroke-width="1.2"/><text x="250" y="18" font-size="12" fill="#222" text-anchor="middle">6 N</text><text x="250" y="141" font-size="12.5" fill="#2f6fd0" text-anchor="middle">부력 4 N</text><text x="50" y="157" font-size="12" fill="#555" text-anchor="middle">잠기기 전</text><text x="150" y="157" font-size="12" fill="#555" text-anchor="middle">절반 잠김</text><text x="250" y="157" font-size="12" fill="#555" text-anchor="middle">모두 잠김</text>
 </svg><p class="cap">위의 값 = 힘 센서의 값</p></div>
-<div class="box"><p><b class="q">부력의 크기</b> = 물에 잠기기 전 힘 센서의 값 − 물에 잠겼을 때 힘 센서의 값</p><p>10 − 8 = <span class="q">2 N</span>, 10 − 6 = <span class="q">4 N</span></p></div>
+<div class="box"><p><b>부력의 크기</b> = 물에 잠기기 전 힘 센서의 값 − 물에 잠겼을 때 힘 센서의 값</p><p>10 − 8 = <span class="q">2 N</span>, 10 − 6 = <span class="q">4 N</span></p></div>
 <ul>
 <li>물에 잠긴 부분의 부피가 <span class="q">클수록</span> 부력이 크다.</li>
 <li class="star">물에 잠겨도 물체에 작용하는 중력의 크기는 <span class="q">변하지 않는다</span>.</li>
@@ -298,7 +301,7 @@ td.q{white-space:normal;box-shadow:inset 0 0 0 1px #bbb}
     <tr><td>양쪽에서 당기는 물체</td><td>크기가 같은 두 힘</td></tr>
   </tbody>
 </table>
-<div class="box"><p><b class="q">알짜힘 구하기</b></p><p>같은 방향: 6 N + <span class="q">3 N</span> = <span class="q">9 N</span><br>반대 방향: 6 N − <span class="q">3 N</span> = <span class="q">3 N</span> (큰 힘의 방향)</p></div>
+<div class="box"><p><b>알짜힘 구하기</b></p><p>같은 방향: 6 N + <span class="q">3 N</span> = <span class="q">9 N</span><br>반대 방향: 6 N − <span class="q">3 N</span> = <span class="q">3 N</span> (큰 힘의 방향)</p></div>
 </div>
   </div>
   <div class="foot"><span>중1 과학 · 힘의 작용</span><span>4 / 4</span></div>

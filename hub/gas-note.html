@@ -79,6 +79,9 @@ body.clean .foot,body.clean .band{color:#6b7280}
 .page.over{outline:3px solid #c0392b}
 @media print{body{background:#fff}.bar{display:none}.page{margin:0;break-after:page}.page.over{outline:0}}
 
+/* 본문 글씨를 살짝 굵게 */
+body.hand .cols{-webkit-text-stroke:0.4px currentColor}
+body.hand .cols svg{-webkit-text-stroke:0}
 /* 빈칸 누르기(모음 화면용 덧붙임) */
 .q{cursor:pointer;white-space:nowrap;border-radius:3px;box-shadow:inset 0 -2px 0 #999;background:rgba(0,0,0,.07);transition:background .15s}
 .q:not(.on),.q:not(.on) *{color:transparent !important}
