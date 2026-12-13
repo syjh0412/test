@@ -171,11 +171,13 @@ function refresh(first){
     if(first&&wrong.length){clearInterval(TIMER);return gate(wrong.map(function(k){return SRC[k];}).join(", ")+"의 비밀번호가 달라요. 그 칸만 다시 넣어 주세요.",wrong);}
     var d=new Date();STAMP=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);draw();});
 }
-function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A);
+/* 연습실 완료(= 수행평가 점수 열림 조건): 연습실 2는 실전 1회, 연습실 1·3은 선택형 다 풀기 + 실전 1회 */
+function xdone(st,A){if(!/^final/.test(A.k))return null;return A.k==="final2n"?st.best!=null:(st.done>=A.q.length&&st.best!=null);}
+function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A),xd=xdone(st,A);
   if(A.n.length&&st.es)x.push("논술 "+st.es+"/"+A.n.length);if(st.best!=null)x.push("실전 첫 "+st.xf1+" · 최고 "+st.best+"점");
   var rs=st.r.map(function(z,k){return '<span class="rd'+(z.end?'':' ing')+'">'+(k+1)+'차 <b>'+z.s+'</b>'+(z.end?'':'<i>'+z.d+'/'+A.q.length+'</i>')+'</span>';}).join('');
   var tip=A.nm+" · 선택형 "+T+"점 만점 · 푼 문항 "+st.done+"/"+A.q.length+st.r.map(function(z,k){return " · "+(k+1)+"차 "+z.s+"점"+(z.end?"":" (푸는 중)");}).join("")+(x.length?" · "+x.join(" · "):"");
-  return '<span class="pc p'+lvl(p)+'" title="'+esc(tip)+'">'+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
+  return '<span class="pc p'+(xd?4:lvl(p))+'" title="'+esc(tip+(xd===null?"":xd?" · ✅ 완료":" · 아직 완료 아님(선택형 다 풀기 + 실전 1회)"))+'">'+(xd?"✅ ":"")+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
 var GATE={},W2PUB=false;
 function loadW2(){return post({action:"gateget",k:"w2"}).then(function(r){W2PUB=!!(r&&r.gate&&r.gate.all);}).catch(function(){});}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#w2pub");if(!b)return;
@@ -214,9 +216,9 @@ function allHTML(){
     APPS.map(function(A){return '<th>'+esc(A.unit)+'<br><span style="font-weight:500">'+esc(A.nm)+'</span></th>';}).join("")+'<th>전체 진행</th><th>아직 시작 안 함</th><th>단권화 노트<br><span style="font-weight:500">빈칸 80% 완료</span></th></tr></thead><tbody>';
   CLS.forEach(function(c){var L=students(c),n=L.length||1;
     h+='<tr><td class="nm"><button class="btn" data-go="'+esc(c)+'">'+esc(c)+'반 ›</button></td><td>'+L.length+'명</td>';
-    APPS.forEach(function(A){var sum=0,st=0,fin=0,a1=[],a2=[],pf=[];L.forEach(function(r){var S=r.st[A.k];if(S.xf1!=null)pf.push(S.xf1);sum+=S.done;if(S.done||S.xf1!=null)st++;if(S.done>=A.q.length)fin++;if(S.r[0]&&S.r[0].end)a1.push(S.r[0].s);if(S.r[1]&&S.r[1].end)a2.push(S.r[1].s);});var p=sum/(n*A.q.length);
+    APPS.forEach(function(A){var okn=0,sum=0,st=0,fin=0,a1=[],a2=[],pf=[];L.forEach(function(r){var S=r.st[A.k];if(S.xf1!=null)pf.push(S.xf1);sum+=S.done;if(S.done||S.xf1!=null)st++;if(S.done>=A.q.length)fin++;if(xdone(S,A))okn++;if(S.r[0]&&S.r[0].end)a1.push(S.r[0].s);if(S.r[1]&&S.r[1].end)a2.push(S.r[1].s);});var p=sum/(n*A.q.length);
       var av=function(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):"-";};
-      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'% · 점수 평균은 그 회차를 다 푼 학생만">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명</small><small class="rds"><span class="rd">1차 평균 <b>'+av(a1)+'</b></span>'+(a2.length?'<span class="rd">2차 평균 <b>'+av(a2)+'</b> ('+a2.length+'명)</span>':'')+(pf.length?'<span class="rd">실전 첫 평균 <b>'+av(pf)+'</b> ('+pf.length+'명)</span>':'')+'</small></span>'+gateBtn(A,c)+dtBtn(A,c)+'</td>';});
+      h+='<td><span class="pc p'+lvl(p)+'" title="평균 진행 '+Math.round(p*100)+'% · 점수 평균은 그 회차를 다 푼 학생만">'+Math.round(p*100)+'%<small>시작 '+st+'명 · 다 풂 '+fin+'명'+(/^final/.test(A.k)?' · ✅ 완료 '+okn+'명':'')+'</small><small class="rds"><span class="rd">1차 평균 <b>'+av(a1)+'</b></span>'+(a2.length?'<span class="rd">2차 평균 <b>'+av(a2)+'</b> ('+a2.length+'명)</span>':'')+(pf.length?'<span class="rd">실전 첫 평균 <b>'+av(pf)+'</b> ('+pf.length+'명)</span>':'')+'</small></span>'+gateBtn(A,c)+dtBtn(A,c)+'</td>';});
     var P=L.reduce(function(a,r){return a+r.p;},0)/n,z=L.filter(function(r){return r.p===0;}).length;
     h+='<td>'+tot(P)+'</td><td>'+(z?'<b style="color:#a1281c">'+z+'명</b>':'0명')+'</td><td style="text-align:left;white-space:nowrap">'+noteSum(L)+'</td></tr>';});
   return h+'</tbody></table></div><p class="note">% 는 그 반 학생들이 푼 문항 수의 평균이에요. ‘시작’은 한 문항이라도 푼 학생, ‘다 풂’은 선택형을 모두 푼 학생 수예요.</p></div>';

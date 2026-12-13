@@ -277,7 +277,7 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
   }
   function draw(R,err){
     var rows=A.map(function(a){var c=cnt(R[a.src],a),done,half,det;
-      if(a.paper){done=c.xn>0;half=!done&&c.any;}else{done=c.d>=a.q.length||c.xn>0&&/^final/.test(a.k);half=!done&&c.any;}
+      if(a.paper){done=c.xn>0;half=!done&&c.any;}else{done=/^final/.test(a.k)?(c.d>=a.q.length&&c.xn>0):c.d>=a.q.length; /* 연습실 1·3: 선택형 다 풀기 + 실전 1회 */half=!done&&c.any;}
       det='선택형 '+c.d+'/'+a.q.length+' · 논술 '+c.e+'/'+a.n.length+(/^final/.test(a.k)?(c.xn?' · 실전 '+c.xn+'회 (최고 '+c.best+'점)':' · 실전 아직'):'');
       if(a.k==="moon"&&err.moon==="cs")det='아라호 콜사인이 여권 암호와 달라요 — 아래에서 콜사인을 넣어 주세요';
       else if(err[a.src]&&!c.any)det='기록을 불러오지 못했어요 (잠시 뒤 다시)';
