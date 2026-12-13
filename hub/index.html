@@ -266,8 +266,8 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     var R={},err={};
     var jobs=[
       post({action:"login",cls:ME.cls,num:ME.num,name:ME.name,code:ME.pw}).then(function(r){if(!r||r.error)throw new Error((r&&r.error)||"오류");
-        R.gas=r.state&&r.state.xm;R.final=pj(r.final);R.final2=pj(r.final2);R.final2n=pj(r.final2n);}).catch(function(x){err.gas=String(x.message||x);}),
-      jsonp(API_F,{action:"examGet",cls:ME.cls,num:ME.num}).then(function(r){R.force=pj(r.json);}).catch(function(x){if(!/없/.test(String(x)))err.force=String(x);}),
+        R.gas=r.state&&r.state.xm;R.final=pj(r.final);R.final2=pj(r.final2);R.final2n=pj(r.final2n);if(r.force&&r.force.exam)R.force=r.force;}).catch(function(x){err.gas=String(x.message||x);}),
+      jsonp(API_F,{action:"examGet",cls:ME.cls,num:ME.num}).then(function(r){var v=pj(r.json);if(v&&v.exam&&Object.keys(v.exam).length&&!R.force)R.force=v;}).catch(function(x){if(!/없/.test(String(x)))err.force=String(x);}),
       jsonp(API_M,{s:2,action:"names"}).then(function(r){var e=((r.roster||{})[String(ME.cls)]||[]).filter(function(x){return String(x.num)===String(ME.num);})[0];
         if(!e||!e.set){R.moon=null;return;}var cs=ss("hub_cs_"+ME.cls+"_"+ME.num)||ME.pw;
         return jsonp(API_M,{s:2,action:"login",cls:ME.cls,num:ME.num,code:cs}).then(function(r2){R.moon=(r2.state)||null;}).catch(function(x){err.moon=/콜사인|암호|code/.test(String(x))?"cs":String(x);});}).catch(function(){err.moon="net";})
