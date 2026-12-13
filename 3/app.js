@@ -27,7 +27,7 @@ window.GTX = {
 function gate(msg) {
   clearInterval(TTIMER); TP = false; document.body.style.overflow = '';
   var old = null; try { old = JSON.parse(localStorage.getItem('3t_me') || 'null'); } catch (e) { }
-  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 3</h1><p class="sub">실제 시험과 같은 형식으로, 수치와 그림만 바꿔 한 번 더! 번호는 섞여 있어요.</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
+  app.innerHTML = '<main class="gate"><h1>📝 정기시험 연습실 3</h1><p class="sub">실제 시험과 같은 형식으로, 수치와 그림만 바꿔 한 번 더! 번호는 섞여 있어요.</p><p class="sub">1학년 과학 · 힘의 작용 · 기체의 성질 · 지구와 달</p><p class="sub" style="margin-top:-12px"><a href="https://syjh0412.github.io/shinyeun-lab/class/" style="color:#ffd66b">← 신연랩으로</a></p>' +
     '<form class="gbox" id="gf"><div class="row2"><label>반<select name="cls"><option value="">불러오는 중…</option></select></label><label>번호<select name="num" disabled><option value="">반 먼저</option></select></label></div>' +
     '<div class="who" id="who">반과 번호를 고르면 이름이 나와요</div>' +
     '<label>여권 암호 <span class="small">— 통통 입자 여행에서 쓰던 암호와 같아요. 처음이면 지금 정하세요 (2~8자)</span><input name="code" type="text" maxlength="8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>' +
@@ -123,7 +123,7 @@ function lock(msg, checked) {
         (ok ? '' : (u.k === 'moon' && MOONMSG && MOONMSG !== 'need' ? '<div class="small" style="margin-top:6px">' + esc(MOONMSG) + '</div>' : '') +
           '<div style="display:flex;gap:6px;margin-top:8px"><input data-code="' + u.k + '" maxlength="8" placeholder="' + (u.k === 'moon' ? '다른 기기에서 마쳤다면 아라호 콜사인' : '안 열리면: 완료 암호 4자리') + '" autocomplete="off" autocapitalize="off" style="flex:1;margin:0"><button type="button" data-cgo="' + u.k + '" style="border:1.5px solid #16223a;background:#fff;border-radius:9px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer">확인</button></div>') + '</div>'; }).join('') +
     '<button class="go" type="button" id="lre" style="margin-top:14px">다 했어요 · 다시 확인</button><p class="gmsg" id="lmsg" role="status">' + (msg || '조금만 더! 하나씩 끝내다 보면 어느새 여기까지 와 있을 거야 💪') + '</p></div>' +
-    '<p class="sub" style="margin-top:14px"><a href="../hub/" style="color:#ffd66b">← 단원별 연습 모아 보기</a></p>' +
+    '<p class="sub" style="margin-top:14px"><a href="https://syjh0412.github.io/shinyeun-lab/class/" style="color:#ffd66b">← 신연랩으로</a></p>' +
     '<button class="ghost" id="lout" type="button">나가기</button> <button class="ghost" id="lt" type="button">선생님이 열어 주기</button><div class="gtbox" id="ltbox" hidden><label>교사 비밀번호<input id="lpin" type="password" inputmode="numeric" autocomplete="off"></label><button type="button" id="ltgo">열기</button></div></main>';
   var m = document.getElementById('lmsg');
   document.getElementById('lre').onclick = function () { lock('다시 확인했어요. 아직 남은 연습이 있어요. 선택형 문항을 모두 맞혀야 완료예요.'); };
