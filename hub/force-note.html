@@ -366,9 +366,9 @@ addEventListener('beforeprint',fitPages);
   var SK='hub_note:'+(me?me.cls+'-'+me.num:'anon'),D=rd(SK)||{},S={};
   ((D[NOTE]&&D[NOTE].o)||[]).forEach(function(i){if(i>=0&&i<N)S[i]=1;});
   function mine(){return Object.keys(S).length;}
-  function count(){var n=mine(),c=document.getElementById('qcount');
+  function count(){var n=Math.max(mine(),((rd(SK)||{})[NOTE]||{}).sn||0),c=document.getElementById('qcount');
     if(c)c.textContent='직접 연 빈칸 '+n+' / '+N+(n>=NEED?' ✅ 완료':' (완료까지 '+(NEED-n)+'개)');}
-  function save(){var n=mine();D=rd(SK)||{};D[NOTE]={o:Object.keys(S).map(Number),n:n,N:N,d:n>=NEED?1:0,t:Date.now()};wr(SK,D);}
+  function save(){D=rd(SK)||{};var p=D[NOTE]||{},sn=p.sn||0,n=Math.max(mine(),sn);D[NOTE]={o:Object.keys(S).map(Number),n:n,N:N,d:n>=NEED?1:0,t:Date.now(),sn:sn};wr(SK,D);}
   var timer=null,dirty=false,nameCache=null;
   function payload(){var v={};['force','gas','moon'].forEach(function(k){var x=D[k];if(x)v[k]={n:x.n,N:x.N,d:x.d,t:x.t};});
     return JSON.stringify({cls:me.cls,num:me.num,name:me.name||nameCache||'',key:'note',val:v});}

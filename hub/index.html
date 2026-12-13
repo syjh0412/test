@@ -266,7 +266,7 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
     var R={},err={};
     var jobs=[
       post({action:"login",cls:ME.cls,num:ME.num,name:ME.name,code:ME.pw}).then(function(r){if(!r||r.error)throw new Error((r&&r.error)||"오류");
-        R.gas=r.state&&r.state.xm;R.final=pj(r.final);R.final2=pj(r.final2);R.final2n=pj(r.final2n);if(r.force&&r.force.exam)R.force=r.force;}).catch(function(x){err.gas=String(x.message||x);}),
+        R.gas=r.state&&r.state.xm;R.final=pj(r.final);R.final2=pj(r.final2);R.final2n=pj(r.final2n);if(r.force&&r.force.exam)R.force=r.force;try{mergeNote(ME.cls,ME.num,pj(r.note));}catch(e){}}).catch(function(x){err.gas=String(x.message||x);}),
       jsonp(API_F,{action:"examGet",cls:ME.cls,num:ME.num}).then(function(r){var v=pj(r.json);if(v&&v.exam&&Object.keys(v.exam).length&&!R.force)R.force=v;}).catch(function(x){if(!/없/.test(String(x)))err.force=String(x);}),
       jsonp(API_M,{s:2,action:"names"}).then(function(r){var e=((r.roster||{})[String(ME.cls)]||[]).filter(function(x){return String(x.num)===String(ME.num);})[0];
         if(!e||!e.set){R.moon=null;return;}var cs=ss("hub_cs_"+ME.cls+"_"+ME.num)||ME.pw;
@@ -322,6 +322,11 @@ label.ck input{width:18px;height:18px;accent-color:#2f9e5b}
 })();
 </script>
 <script>
+function mergeNote(c,n,sv){if(!sv||typeof sv!=="object")return;function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}var K="hub_note:"+c+"-"+n,L=ls(K)||{},ch=0;
+  ["force","gas","moon"].forEach(function(k){var s=sv[k];if(!s||!s.n)return;var l=L[k]||{},sn=Math.max(s.n||0,l.sn||0);
+    if(sn>(l.sn||0)||(s.d&&!l.d)){L[k]=Object.assign({},l,{n:Math.max(l.n||0,sn),N:s.N||l.N,d:(s.d||l.d)?1:0,t:l.t||s.t,sn:sn});ch=1;}});
+  if(ch)ls(K,L);}
+
 /* 단권화 노트 버튼에 내 진행 표시(이 기기에 남은 기록). 노트를 하고 돌아오면 다시 읽는다. */
 (function(){
   function rd(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
