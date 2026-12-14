@@ -63,6 +63,10 @@ ul.none{margin:6px 0 0;padding-left:18px;color:#46546e;font-size:14px}
 .advb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;border:0;border-radius:999px;background:#eef2ff;color:#3730a3;font:inherit;font-size:11.5px;font-weight:800;padding:2px 9px;cursor:pointer;max-width:170px;white-space:normal;text-align:left;line-height:1.35}
 tr.advr td{text-align:left;white-space:normal;background:#f7f8ff;padding:8px 12px}
 .advd{font-size:13px;line-height:1.55;color:#1f2937;word-break:keep-all}.advd ol{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 14px}.advd li{margin:0}
+#pdfOv{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#pdfOv .pdfp{background:#fff;border-radius:16px;padding:18px 20px;min-width:340px;max-width:560px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+#pdfOv h3{margin:0 0 10px;font-size:18px}#pdfOv h3 small{display:block;font-size:12.5px;font-weight:500;color:#5b6678}
+#pdfOv table{min-width:0}#pdfOv .gt{margin:0 auto}
 </style>
 </head>
 <body>
@@ -179,6 +183,19 @@ function cell(st,A){var p=st.done/A.q.length,x=[],T=fullPts(A),xd=xdone(st,A);
   var tip=A.nm+" · 선택형 "+T+"점 만점 · 푼 문항 "+st.done+"/"+A.q.length+st.r.map(function(z,k){return " · "+(k+1)+"차 "+z.s+"점"+(z.end?"":" (푸는 중)");}).join("")+(x.length?" · "+x.join(" · "):"");
   return '<span class="pc p'+(xd?4:lvl(p))+'" title="'+esc(tip+(xd===null?"":xd?" · ✅ 완료":" · 아직 완료 아님(선택형 다 풀기 + 실전 1회)"))+'">'+(xd?"✅ ":"")+(st.any||st.done?st.done+"/"+A.q.length:"–")+(rs?'<small class="rds">'+rs+'</small>':'')+(x.length?'<small>'+esc(x.join(" · "))+'</small>':'')+'</span>';}
 var GATE={},W2PUB=false;
+/* 종이 시험지(신연랩 나의 클래스 시험 준비실): 반별로 문제지·정답과 해설을 따로 연다 */
+var PDFK=[["pdf1q","문제지"],["pdf1a","정답과 해설"]],PDFG={};
+function pdfPan(){var ov=document.getElementById("pdfOv");if(!ov){ov=document.createElement("div");ov.id="pdfOv";document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){if(e.target===ov||e.target.closest("#pdfX")){ov.remove();return;}var b=e.target.closest("[data-pg]");if(!b)return;
+    var k=b.dataset.pg,c=b.dataset.c,on=!(PDFG[k]&&PDFG[k][c]);b.disabled=true;b.textContent="바꾸는 중…";
+    post({action:"gateset",pin:PIN.gas||"",k:k,cls:c,open:on}).then(function(r){if(r&&r.error)alert(r.error);if(r&&r.gate)PDFG[k]=r.gate;pdfDraw();}).catch(function(){b.disabled=false;b.textContent="연결 실패";});});}
+  ov.innerHTML='<div class="pdfp"><p>불러오는 중…</p></div>';
+  Promise.all(PDFK.map(function(x){return post({action:"gateget",k:x[0]}).then(function(r){PDFG[x[0]]=(r&&r.gate)||{};}).catch(function(){});})).then(pdfDraw);}
+function pdfDraw(){var ov=document.getElementById("pdfOv");if(!ov)return;
+  ov.innerHTML='<div class="pdfp"><h3>📄 종이 시험지 공개 <small>정기시험 연습 B4 · 신연랩 나의 클래스 → 시험 준비실</small></h3><table><thead><tr><th>반</th>'+PDFK.map(function(x){return '<th>'+x[1]+'</th>';}).join("")+'</tr></thead><tbody>'+
+    CLS.map(function(c){return '<tr><td><b>'+esc(c)+'반</b></td>'+PDFK.map(function(x){var on=!!(PDFG[x[0]]&&PDFG[x[0]][c]);return '<td><button type="button" class="gt '+(on?'on':'')+'" data-pg="'+x[0]+'" data-c="'+esc(c)+'">'+(on?'🔓 열림 · 닫기':'🔒 닫힘 · 열기')+'</button></td>';}).join("")+'</tr>';}).join("")+
+    '</tbody></table><p class="note">학생이 반·번호로 들어와야 보여요. 문제지를 먼저 열고, 정답과 해설은 다 푼 뒤에 열어 주세요.</p><button type="button" class="btn" id="pdfX">닫기</button></div>';}
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#pdfpan"))pdfPan();});
 function loadW2(){return post({action:"gateget",k:"w2"}).then(function(r){W2PUB=!!(r&&r.gate&&r.gate.all);}).catch(function(){});}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#w2pub");if(!b)return;
   if(!W2PUB&&!confirmW2())return;b.disabled=true;b.textContent="바꾸는 중…";
@@ -198,7 +215,7 @@ function legend(){return '<p class="lg">점수: <b>1차</b> = 처음 풀이, <b>
 function errBox(c){var E={};(c?[c]:CLS).forEach(function(x){Object.keys(ERR[x]||{}).forEach(function(k){E[k]=ERR[x][k];});});
   var ks=Object.keys(E);return ks.length?'<div class="err">불러오지 못한 곳: '+ks.map(function(k){return esc(SRC[k])+" ("+esc(E[k])+")";}).join(", ")+' — 그 칸은 비어 보일 수 있어요.</div>':'';}
 function draw(){
-  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><a class="btn" href="card.html" target="_blank" rel="noopener" style="text-decoration:none">📌 1장 정리 카드</a><a class="btn" href="wrong2.html" target="_blank" rel="noopener" style="text-decoration:none">📝 연습실 2 오답 정리</a><a class="btn" href="https://syjh0412.github.io/shinyeun-lab/class/reply.html" target="_blank" rel="noopener" style="text-decoration:none">💬 수행평가 확인 답장</a><button class="btn" id="w2pub" style="'+(W2PUB?'background:#0f766e;color:#fff':'')+'">'+(W2PUB?'🔓 오답 TOP 학생 공개 중':'🔒 오답 TOP 학생에게 숨김')+'</button><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="https://syjh0412.github.io/shinyeun-lab/class/" target="_blank" rel="noopener" style="text-decoration:none">🏢 신연랩 교실 홈(QR) →</a><button class="btn" id="out">잠그기</button></header>';
+  var h='<header><h1>📊 정기시험 연습 현황</h1><small>'+esc(STAMP)+' 기준 · 1분마다 자동 갱신</small><span class="sp"></span><a class="btn" href="card.html" target="_blank" rel="noopener" style="text-decoration:none">📌 1장 정리 카드</a><a class="btn" href="wrong2.html" target="_blank" rel="noopener" style="text-decoration:none">📝 연습실 2 오답 정리</a><a class="btn" href="https://syjh0412.github.io/shinyeun-lab/class/reply.html" target="_blank" rel="noopener" style="text-decoration:none">💬 수행평가 확인 답장</a><button class="btn" id="w2pub" style="'+(W2PUB?'background:#0f766e;color:#fff':'')+'">'+(W2PUB?'🔓 오답 TOP 학생 공개 중':'🔒 오답 TOP 학생에게 숨김')+'</button><button class="btn" id="pdfpan">📄 종이 시험지 공개</button><button class="btn" id="prev">📝 연습실 들어가 보기</button><button class="btn" id="re">새로 고침</button><a class="btn pri" href="https://syjh0412.github.io/shinyeun-lab/class/" target="_blank" rel="noopener" style="text-decoration:none">🏢 신연랩 교실 홈(QR) →</a><button class="btn" id="out">잠그기</button></header>';
   h+='<div class="tabs" id="tabs"><button data-c="all" class="'+(TAB==="all"?"on":"")+'">전체 반</button>'+CLS.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(TAB===c?"on":"")+'">'+esc(c)+'반</button>';}).join("")+'</div>';
   h+=TAB==="all"?allHTML():clsHTML(TAB);
   app.innerHTML=h;
