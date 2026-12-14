@@ -93,7 +93,7 @@ td.q{white-space:normal;box-shadow:inset 0 0 0 1px #bbb}
 </style>
 </head>
 <body class="hand">
-<div class="bar"><button type="button" onclick="print()">PDF로 저장</button><button type="button" onclick="print()">인쇄</button><button type="button" class="ghost" onclick="qAll(false)">모두 가리기</button><button type="button" class="ghost" onclick="qAll(true)">모두 보기</button><span class="msg" id="qcount"></span><span class="msg" id="msg">빈칸을 누르면 답이 보여요.</span></div>
+<div class="bar"><button type="button" onclick="notePrint()">PDF로 저장</button><button type="button" onclick="notePrint()">인쇄</button><a class="pdfdl" href="pdf/force-note-blank.pdf" target="_blank" rel="noopener">📥 PDF 받기(태블릿)</a><button type="button" class="ghost" onclick="qAll(false)">모두 가리기</button><button type="button" class="ghost" onclick="qAll(true)">모두 보기</button><span class="msg" id="qcount"></span><span class="msg" id="msg">빈칸을 누르면 답이 보여요.</span></div>
 
 <section class="page" data-no="1">
   <div class="band"><span>Ⅴ. 힘의 작용</span><span>01</span></div>
@@ -386,6 +386,28 @@ addEventListener('beforeprint',fitPages);
   }else if(m){m.innerHTML='빈칸을 누르면 답이 보여요. <a href="./">모음 화면</a>에서 로그인하고 오면 선생님께 기록이 전해져요.';}
   count();
 })();
+</script>
+<div id="prFb" hidden><div class="pfb"><h3>🖨️ 이 기기에서는 인쇄 창이 열리지 않아요</h3>
+<p>태블릿이나 앱 안에서 연 화면(카카오톡·클래스룸 등)은 인쇄 버튼이 막혀 있을 수 있어요. 아래 PDF를 열어서 <b>공유 → 인쇄</b> 또는 <b>저장</b>을 눌러 주세요.</p>
+<a class="pdfdl big" href="pdf/force-note-blank.pdf" target="_blank" rel="noopener">📄 빈칸 노트 PDF (힘의 작용)</a>
+<a class="pdfdl big ghost2" href="pdf/force-note-answer.pdf" target="_blank" rel="noopener">✅ 답이 다 보이는 노트 PDF</a>
+<p class="sm">그래도 안 되면 주소를 복사해서 <b>크롬</b>이나 <b>삼성 인터넷</b>에서 열어 보세요. <button type="button" id="prCopy">주소 복사</button></p>
+<button type="button" id="prX">닫기</button></div></div>
+<style>
+.pdfdl{display:inline-block;margin-left:6px;padding:7px 12px;border-radius:999px;background:#fff;color:#2f6fd0;font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid #2f6fd0}
+#prFb{position:fixed;inset:0;z-index:99;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:14px}#prFb[hidden]{display:none}
+#prFb .pfb{background:#fff;border-radius:16px;padding:18px 20px;max-width:460px;line-height:1.55;font-size:15px}#prFb h3{margin:0 0 8px;font-size:18px}
+#prFb .pdfdl.big{display:block;margin:8px 0;text-align:center;background:#2f6fd0;color:#fff;font-size:16px;padding:11px}#prFb .pdfdl.ghost2{background:#fff;color:#2f6fd0}
+#prFb .sm{font-size:13px;color:#555}#prFb button{font:inherit;border:1px solid #bbb;background:#f4f4f5;border-radius:999px;padding:4px 12px;cursor:pointer}
+@media print{#prFb,.pdfdl{display:none!important}}
+</style>
+<script>
+/* 태블릿·앱 안 브라우저는 window.print()가 조용히 무시된다: 인쇄 창이 안 열리면 미리 만든 PDF를 안내한다 */
+function notePrint(){var fired=false;function f(){fired=true;}addEventListener('beforeprint',f);
+  try{window.print();}catch(e){}
+  setTimeout(function(){removeEventListener('beforeprint',f);if(!fired)document.getElementById('prFb').hidden=false;},1500);}
+document.getElementById('prX').onclick=function(){document.getElementById('prFb').hidden=true;};
+document.getElementById('prCopy').onclick=function(){var u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){document.getElementById('prCopy').textContent='복사했어요';},function(){prompt('주소를 길게 눌러 복사하세요',u);});};
 </script>
 </body>
 </html>
